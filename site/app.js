@@ -19,6 +19,8 @@ const CONFERENCE_OF = Object.fromEntries(Object.keys(TEAMS).map((abbr) => [abbr,
 const pct = (p) => (p == null ? "—" : `${Math.round(p * 100)}%`);
 const pct1 = (p) => `${(p * 100).toFixed(1)}%`;
 const signed = (m) => (m > 0 ? `+${m.toFixed(1)}` : m.toFixed(1));
+// "Cavaliers'" but "Boston's".
+const possessive = (name) => (name.endsWith("s") ? `${name}'` : `${name}'s`);
 const ord = (n) => {
   const s = ["th", "st", "nd", "rd"];
   const v = n % 100;
@@ -106,7 +108,7 @@ function renderNextGame(pred, t) {
   const team = pred.team_summary.team;
   if (!g) {
     card.replaceChildren(el("p", { class: "muted" }, "Regular season complete."));
-    renderDrivers(null, t);
+    renderDrivers(null, t, teamName(team));
     return;
   }
   const ctx = pred.team_context;
@@ -140,7 +142,7 @@ function renderNextGame(pred, t) {
         : `${teamName(g.opponent)}: ${opp.wins}-${opp.losses}, net rating ${ord(opp.net_rank)} of 30, last 10 ${opp.last10}`,
     ),
   );
-  renderDrivers(g, t);
+  renderDrivers(g, t, teamName(team));
   guarded("injury report", "injury-panel", () => renderInjuries(pred, g));
 }
 
@@ -164,6 +166,8 @@ function playerRow(p) {
   );
 }
 
+// One team's injury list, collapsed behind a toggle. Ids are unique so several columns can share a page.
+let rosterSeq = 0;
 function rosterColumn(abbr, players) {
   const byMinutes = (x, y) => (y.expected_minutes ?? 0) - (x.expected_minutes ?? 0);
   const listed = [
@@ -176,7 +180,7 @@ function rosterColumn(abbr, players) {
     return col;
   }
   const list = el("ul", { class: "players", hidden: "" }, ...listed.map(playerRow));
-  list.id = `inj-list-${abbr}`;
+  list.id = `inj-list-${abbr}-${++rosterSeq}`;
   const label = `Injury report (${listed.length})`;
   const btn = el("button", { class: "inj-toggle", type: "button", "aria-expanded": "false", "aria-controls": list.id }, `▸ ${label}`);
   btn.addEventListener("click", () => {
@@ -186,6 +190,15 @@ function rosterColumn(abbr, players) {
   });
   col.append(btn, list);
   return col;
+}
+
+// The source line under an injury report.
+function injurySource(available, asOfIso) {
+  if (!available) return "Injury report unavailable — prediction uses each team's usual availability.";
+  const asOf = asOfIso ? new Date(asOfIso) : null;
+  return asOf && !Number.isNaN(asOf.getTime())
+    ? `Injury report as of ${asOf.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} (ESPN)`
+    : "Injury report time unknown (ESPN)";
 }
 
 function renderInjuries(pred, g) {
@@ -201,25 +214,28 @@ function renderInjuries(pred, g) {
   }
   const teams = Object.entries(rep.teams ?? {});
   if (teams.length) parts.push(el("div", { class: "inj-cols" }, ...teams.map(([abbr, players]) => rosterColumn(abbr, players))));
-  let source = "Injury report unavailable — prediction uses each team's usual availability.";
-  if (rep.available) {
-    const asOf = rep.as_of ? new Date(rep.as_of) : null;
-    source = asOf && !Number.isNaN(asOf.getTime())
-      ? `Injury report as of ${asOf.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} (ESPN)`
-      : "Injury report time unknown (ESPN)";
-  }
-  parts.push(el("p", { class: "muted" }, source));
+  parts.push(el("p", { class: "muted" }, injurySource(rep.available, rep.as_of)));
   box.replaceChildren(...parts);
 }
 
-function renderDrivers(g, t) {
-  const wrap = document.getElementById("drivers-wrap");
+// The "why" chart for one game. `g.drivers` must already be signed for `sideName`'s side.
+// It fills `wrap` (default #drivers-wrap), which must be attached and visible so the chart can size itself.
+function renderDrivers(g, t, sideName, wrap = document.getElementById("drivers-wrap")) {
+  if (!wrap) return;
   if (!g || !g.drivers) {
     wrap.hidden = true;
+    wrap.replaceChildren();
     return;
   }
   wrap.hidden = false;
-  const box = document.getElementById("chart-drivers");
+  const box = el("div", { class: "chart" });
+  const tableBox = el("div", { class: "table-wrap" });
+  wrap.replaceChildren(
+    el("h3", {}, "Why the model leans this way"),
+    el("p", { class: "subtitle" }, `Points each factor adds to ${possessive(sideName)} projected margin. Green helps, gray hurts.`),
+    box,
+    el("details", {}, el("summary", {}, "Show as table"), tableBox),
+  );
   const data = g.drivers;
   const minValue = Math.min(...data.map((d) => d.value));
   const maxValue = Math.max(...data.map((d) => d.value));
@@ -227,10 +243,10 @@ function renderDrivers(g, t) {
     Plot.plot({
       width: box.clientWidth,
       height: 40 * data.length + 40,
-      marginLeft: 120,
+      marginLeft: 160,
       marginRight: 16,
       style: plotStyle(t),
-      x: { domain: [Math.min(-1, minValue * 1.3), Math.max(1, maxValue * 1.3)], label: "Points toward Boston", grid: true, ticks: 5, tickFormat: "d" },
+      x: { domain: [Math.min(-1, minValue * 1.3), Math.max(1, maxValue * 1.3)], label: `Points toward ${sideName}`, grid: true, ticks: 5, tickFormat: "d" },
       y: { domain: data.map((d) => d.label), label: null },
       marks: [
         Plot.barX(data, { x: "value", y: "label", fill: (d) => (d.value >= 0 ? t.accent : t.neutral), insetTop: 8, insetBottom: 8 }),
@@ -241,7 +257,7 @@ function renderDrivers(g, t) {
       ],
     }),
   );
-  document.getElementById("table-drivers").replaceChildren(
+  tableBox.replaceChildren(
     table(["Factor", "Points"], [...data.map((d) => [d.label, signed(d.value)]), ["Projected margin", signed(g.pred_margin)]]),
   );
 }
@@ -872,18 +888,10 @@ function toggleTheme() {
 }
 
 // ---------------------------------------------------------------------------
-// Views. Home, team and game are placeholders until their pages land.
-
-registerView("home", (arg) => {
-  document.getElementById("view-home").replaceChildren(el("p", { class: "muted" }, `Home (${arg ?? "today"})`));
-});
+// Views. Home and game detail live in home.js. Team is a placeholder until its page lands.
 
 registerView("team", (arg) => {
   document.getElementById("view-team").replaceChildren(el("p", { class: "muted" }, `Team: ${arg}`));
-});
-
-registerView("game", (arg) => {
-  document.getElementById("view-game").replaceChildren(el("p", { class: "muted" }, `Game: ${arg}`));
 });
 
 async function renderAbout(_arg, t) {

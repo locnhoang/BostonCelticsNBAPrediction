@@ -16,6 +16,8 @@
   --chip-dtd: #fdecc0;
   --chip-dtd-text: #6b4800;
   --badge-ring: none;
+  --good: #007a33;
+  --bad: #b3261e;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
 }
 
@@ -39,6 +41,8 @@
     --chip-dtd: #4f3b0a;
     --chip-dtd-text: #ffe29a;
     --badge-ring: 0 0 0 1px rgba(255, 255, 255, 0.35);
+    --good: #3ecf6e;
+    --bad: #ff6b6b;
   }
 }
 
@@ -60,6 +64,8 @@
   --chip-dtd: #4f3b0a;
   --chip-dtd-text: #ffe29a;
   --badge-ring: 0 0 0 1px rgba(255, 255, 255, 0.35);
+  --good: #3ecf6e;
+  --bad: #ff6b6b;
 }
 
 * { box-sizing: border-box; }
@@ -187,7 +193,7 @@ footer a { color: var(--text-secondary); }
 [role=tabpanel]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .inj-line { font-weight: 600; margin: var(--s2) 0 var(--s3); }
-.inj-cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); margin-bottom: var(--s3); }
+.inj-cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); margin: var(--s3) 0; }
 @media (max-width: 560px) { .inj-cols { grid-template-columns: 1fr; gap: var(--s4); } }
 .inj-col h4 { margin: 0 0 var(--s2); font-size: 16px; }
 .players { list-style: none; margin: 0; padding: 0; }
@@ -251,3 +257,46 @@ footer a { color: var(--text-secondary); }
 .picker-team:hover { background: var(--accent-soft); border-color: var(--accent); }
 .picker-team .fav { margin-left: auto; }
 .picker-close:focus-visible, .picker-team:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* home: day strip, pick banner, game cards */
+.slate-bar { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.day-strip { display: flex; flex-wrap: wrap; gap: var(--s2); padding: 10px var(--s4); border-bottom: 1px solid var(--border); }
+.day-btn {
+  font: inherit; font-size: 14px; padding: var(--s1) var(--s3); border-radius: 999px; cursor: pointer;
+  border: 0; background: transparent; color: var(--text-secondary);
+}
+.day-btn:hover { color: var(--text); }
+.day-btn[aria-pressed="true"] { background: var(--text); color: var(--page); font-weight: 600; }
+.day-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.slate-banner { margin: 0; padding: var(--s2) var(--s4); font-size: 13px; color: var(--text-secondary); }
+.slate-banner b { color: var(--text); }
+.slate-head { margin: var(--s4) 0 6px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.slate-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.gcard { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; font-size: 14px; line-height: 1.35; }
+.gcard:hover { border-color: var(--axis); }
+.grow { display: flex; align-items: center; gap: var(--s2); padding: 3px 0; }
+.grow .logo, .grow .badge { width: 26px; height: 26px; }
+.gname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk { font-weight: 700; color: var(--text); }
+.grec { width: 40px; text-align: right; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.gnum { width: 42px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.gnum.pk { color: var(--text); }
+.gbar { height: 4px; background: var(--axis); border-radius: 2px; margin: 6px 0 4px; overflow: hidden; }
+.gbar span { display: block; height: 100%; background: var(--muted); }
+.gft { display: block; margin-top: var(--s1); font-size: 12px; color: var(--muted); text-decoration: none; }
+.gft b { color: var(--text-secondary); }
+.card-link::after { content: ""; position: absolute; inset: 0; border-radius: 6px; }
+.card-link:focus-visible { outline: none; }
+.card-link:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 1px; }
+.team-link { position: relative; z-index: 1; color: inherit; text-decoration: none; }
+.team-link:hover { text-decoration: underline; }
+.team-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ok { color: var(--good); }
+.no { color: var(--bad); }
+
+/* game detail */
+.back { margin: 0 0 var(--s2); font-size: 14px; }
+.back a { color: var(--text-secondary); }
+.game-card { margin-top: 0; }
+.side-score { font-size: 32px; line-height: 1.1; color: var(--muted); font-variant-numeric: tabular-nums; }
+.side-score.pk { color: var(--text); }
