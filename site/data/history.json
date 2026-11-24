@@ -38,5 +38,15 @@
   "playoff_prob": 0.9993,
   "top6_prob": 0.9938,
   "seed1_prob": 0.5057
+ },
+ {
+  "date": "2026-11-24",
+  "record": "11-6",
+  "projected_wins_median": 56.0,
+  "p10": 49.0,
+  "p90": 62.0,
+  "playoff_prob": 0.9963,
+  "top6_prob": 0.9786,
+  "seed1_prob": 0.4102
  }
 ]

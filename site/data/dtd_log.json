@@ -4,7 +4,7 @@
   "team": "CHA",
   "player_id": 1628960,
   "name": "Grayson Allen",
-  "played": null
+  "played": false
  },
  {
   "date": "2026-11-18",
@@ -109,14 +109,14 @@
   "team": "MIN",
   "player_id": 1642389,
   "name": "Zyon Pullin",
-  "played": null
+  "played": false
  },
  {
   "date": "2026-11-18",
   "team": "MIN",
   "player_id": 1630228,
   "name": "Jonathan Kuminga",
-  "played": null
+  "played": true
  },
  {
   "date": "2026-11-18",
@@ -130,7 +130,7 @@
   "team": "POR",
   "player_id": 1630166,
   "name": "Deni Avdija",
-  "played": null
+  "played": false
  },
  {
   "date": "2026-11-18",
@@ -151,7 +151,7 @@
   "team": "SAS",
   "player_id": 1642844,
   "name": "Dylan Harper",
-  "played": null
+  "played": false
  },
  {
   "date": "2026-11-18",
@@ -186,146 +186,230 @@
   "team": "ATL",
   "player_id": 1643412,
   "name": "Kingston Flemings",
-  "played": null
+  "played": false
  },
  {
   "date": "2026-11-19",
   "team": "CHA",
   "player_id": 1628960,
   "name": "Grayson Allen",
-  "played": null
+  "played": false
  },
  {
   "date": "2026-11-19",
   "team": "CLE",
   "player_id": 1631212,
   "name": "Peyton Watson",
-  "played": null
+  "played": true
  },
  {
   "date": "2026-11-19",
   "team": "DET",
   "player_id": 1641842,
   "name": "Ronald Holland II",
-  "played": null
+  "played": false
  },
  {
   "date": "2026-11-19",
   "team": "DET",
   "player_id": 1630595,
   "name": "Cade Cunningham",
-  "played": null
+  "played": true
  },
  {
   "date": "2026-11-19",
   "team": "GSW",
   "player_id": 203110,
   "name": "Draymond Green",
-  "played": null
+  "played": false
  },
  {
   "date": "2026-11-19",
   "team": "GSW",
   "player_id": 201143,
   "name": "Al Horford",
-  "played": null
+  "played": true
  },
  {
   "date": "2026-11-19",
   "team": "HOU",
   "player_id": 1630578,
   "name": "Alperen Sengun",
-  "played": null
+  "played": true
  },
  {
   "date": "2026-11-19",
   "team": "IND",
   "player_id": 1629614,
   "name": "Andrew Nembhard",
-  "played": null
+  "played": true
  },
  {
   "date": "2026-11-19",
   "team": "IND",
   "player_id": 1643552,
   "name": "Braden Smith",
-  "played": null
+  "played": true
  },
  {
   "date": "2026-11-19",
   "team": "MEM",
   "player_id": 1630191,
   "name": "Isaiah Stewart",
-  "played": null
+  "played": true
  },
  {
   "date": "2026-11-19",
   "team": "MIL",
   "player_id": 1631157,
   "name": "Ryan Rollins",
-  "played": null
+  "played": true
  },
  {
   "date": "2026-11-19",
   "team": "MIN",
   "player_id": 1630228,
   "name": "Jonathan Kuminga",
-  "played": null
+  "played": true
  },
  {
   "date": "2026-11-19",
   "team": "OKC",
   "player_id": 1627936,
   "name": "Alex Caruso",
-  "played": null
+  "played": false
  },
  {
   "date": "2026-11-19",
   "team": "PHI",
   "player_id": 1629731,
   "name": "Dean Wade",
-  "played": null
+  "played": false
  },
  {
   "date": "2026-11-19",
   "team": "PHI",
   "player_id": 1630178,
   "name": "Tyrese Maxey",
-  "played": null
+  "played": true
  },
  {
   "date": "2026-11-19",
   "team": "POR",
   "player_id": 1630166,
   "name": "Deni Avdija",
-  "played": null
+  "played": false
  },
  {
   "date": "2026-11-19",
   "team": "POR",
   "player_id": 1641739,
   "name": "Toumani Camara",
-  "played": null
+  "played": true
  },
  {
   "date": "2026-11-19",
   "team": "TOR",
   "player_id": 1629628,
   "name": "RJ Barrett",
-  "played": null
+  "played": false
  },
  {
   "date": "2026-11-19",
   "team": "TOR",
   "player_id": 1630567,
   "name": "Scottie Barnes",
-  "played": null
+  "played": true
  },
  {
   "date": "2026-11-19",
   "team": "TOR",
   "player_id": 1642867,
   "name": "Collin Murray-Boyles",
+  "played": false
+ },
+ {
+  "date": "2026-11-24",
+  "team": "CHA",
+  "player_id": 1641750,
+  "name": "Ryan Kalkbrenner",
+  "played": null
+ },
+ {
+  "date": "2026-11-24",
+  "team": "DAL",
+  "player_id": 1629023,
+  "name": "P.J. Washington",
+  "played": null
+ },
+ {
+  "date": "2026-11-24",
+  "team": "DET",
+  "player_id": 1630595,
+  "name": "Cade Cunningham",
+  "played": null
+ },
+ {
+  "date": "2026-11-24",
+  "team": "IND",
+  "player_id": 1630174,
+  "name": "Aaron Nesmith",
+  "played": null
+ },
+ {
+  "date": "2026-11-24",
+  "team": "MIA",
+  "player_id": 203507,
+  "name": "Giannis Antetokounmpo",
+  "played": null
+ },
+ {
+  "date": "2026-11-24",
+  "team": "NYK",
+  "player_id": 1630540,
+  "name": "Miles McBride",
+  "played": null
+ },
+ {
+  "date": "2026-11-24",
+  "team": "NYK",
+  "player_id": 1628384,
+  "name": "OG Anunoby",
+  "played": null
+ },
+ {
+  "date": "2026-11-24",
+  "team": "OKC",
+  "player_id": 1643530,
+  "name": "Aday Mara",
+  "played": null
+ },
+ {
+  "date": "2026-11-24",
+  "team": "PHI",
+  "player_id": 203954,
+  "name": "Joel Embiid",
+  "played": null
+ },
+ {
+  "date": "2026-11-24",
+  "team": "SAS",
+  "player_id": 1641705,
+  "name": "Victor Wembanyama",
+  "played": null
+ },
+ {
+  "date": "2026-11-24",
+  "team": "SAS",
+  "player_id": 1628368,
+  "name": "De'Aaron Fox",
+  "played": null
+ },
+ {
+  "date": "2026-11-24",
+  "team": "UTA",
+  "player_id": 1629637,
+  "name": "Jaxson Hayes",
   "played": null
  }
 ]
