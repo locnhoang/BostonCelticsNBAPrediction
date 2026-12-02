@@ -417,125 +417,237 @@
   "team": "CHI",
   "player_id": 1630581,
   "name": "Josh Giddey",
-  "played": null
+  "played": true
  },
  {
   "date": "2026-11-30",
   "team": "DAL",
   "player_id": 1629655,
   "name": "Daniel Gafford",
-  "played": null
+  "played": true
  },
  {
   "date": "2026-11-30",
   "team": "DAL",
   "player_id": 1628997,
   "name": "Caleb Martin",
-  "played": null
+  "played": false
  },
  {
   "date": "2026-11-30",
   "team": "DEN",
   "player_id": 1642461,
   "name": "Spencer Jones",
-  "played": null
+  "played": false
  },
  {
   "date": "2026-11-30",
   "team": "IND",
   "player_id": 1631245,
   "name": "Quenton Jackson",
-  "played": null
+  "played": true
  },
  {
   "date": "2026-11-30",
   "team": "MEM",
   "player_id": 1641744,
   "name": "Zach Edey",
-  "played": null
+  "played": false
  },
  {
   "date": "2026-11-30",
   "team": "MIN",
   "player_id": 1630163,
   "name": "LaMelo Ball",
-  "played": null
+  "played": false
  },
  {
   "date": "2026-11-30",
   "team": "NOP",
   "player_id": 1629627,
   "name": "Zion Williamson",
-  "played": null
+  "played": true
  },
  {
   "date": "2026-11-30",
   "team": "NYK",
   "player_id": 1628404,
   "name": "Josh Hart",
-  "played": null
+  "played": false
  },
  {
   "date": "2026-11-30",
   "team": "PHI",
   "player_id": 1629731,
   "name": "Dean Wade",
-  "played": null
+  "played": false
  },
  {
   "date": "2026-11-30",
   "team": "PHI",
   "player_id": 2544,
   "name": "LeBron James",
-  "played": null
+  "played": true
  },
  {
   "date": "2026-11-30",
   "team": "PHI",
   "player_id": 203954,
   "name": "Joel Embiid",
-  "played": null
+  "played": true
  },
  {
   "date": "2026-11-30",
   "team": "PHI",
   "player_id": 1627759,
   "name": "Jaylen Brown",
-  "played": null
+  "played": false
  },
  {
   "date": "2026-11-30",
   "team": "POR",
   "player_id": 1629057,
   "name": "Robert Williams III",
-  "played": null
+  "played": false
  },
  {
   "date": "2026-11-30",
   "team": "POR",
   "player_id": 203081,
   "name": "Damian Lillard",
-  "played": null
+  "played": false
  },
  {
   "date": "2026-11-30",
   "team": "POR",
   "player_id": 1630166,
   "name": "Deni Avdija",
-  "played": null
+  "played": true
  },
  {
   "date": "2026-11-30",
   "team": "SAC",
   "player_id": 203897,
   "name": "Zach LaVine",
-  "played": null
+  "played": false
  },
  {
   "date": "2026-11-30",
   "team": "UTA",
   "player_id": 1629004,
   "name": "Svi Mykhailiuk",
+  "played": false
+ },
+ {
+  "date": "2026-12-02",
+  "team": "CLE",
+  "player_id": 201935,
+  "name": "James Harden",
+  "played": null
+ },
+ {
+  "date": "2026-12-02",
+  "team": "DAL",
+  "player_id": 1628997,
+  "name": "Caleb Martin",
+  "played": null
+ },
+ {
+  "date": "2026-12-02",
+  "team": "DEN",
+  "player_id": 1631128,
+  "name": "Christian Braun",
+  "played": null
+ },
+ {
+  "date": "2026-12-02",
+  "team": "DET",
+  "player_id": 1630194,
+  "name": "Paul Reed",
+  "played": null
+ },
+ {
+  "date": "2026-12-02",
+  "team": "DET",
+  "player_id": 1628989,
+  "name": "Kevin Huerter",
+  "played": null
+ },
+ {
+  "date": "2026-12-02",
+  "team": "HOU",
+  "player_id": 1627832,
+  "name": "Fred VanVleet",
+  "played": null
+ },
+ {
+  "date": "2026-12-02",
+  "team": "LAL",
+  "player_id": 1629680,
+  "name": "Matisse Thybulle",
+  "played": null
+ },
+ {
+  "date": "2026-12-02",
+  "team": "MEM",
+  "player_id": 1641744,
+  "name": "Zach Edey",
+  "played": null
+ },
+ {
+  "date": "2026-12-02",
+  "team": "MIL",
+  "player_id": 1631170,
+  "name": "Jaime Jaquez Jr.",
+  "played": null
+ },
+ {
+  "date": "2026-12-02",
+  "team": "NOP",
+  "player_id": 1642274,
+  "name": "Yves Missi",
+  "played": null
+ },
+ {
+  "date": "2026-12-02",
+  "team": "NOP",
+  "player_id": 1630529,
+  "name": "Herbert Jones",
+  "played": null
+ },
+ {
+  "date": "2026-12-02",
+  "team": "NYK",
+  "player_id": 1628404,
+  "name": "Josh Hart",
+  "played": null
+ },
+ {
+  "date": "2026-12-02",
+  "team": "POR",
+  "player_id": 1629057,
+  "name": "Robert Williams III",
+  "played": null
+ },
+ {
+  "date": "2026-12-02",
+  "team": "SAS",
+  "player_id": 1630577,
+  "name": "Julian Champagnie",
+  "played": null
+ },
+ {
+  "date": "2026-12-02",
+  "team": "UTA",
+  "player_id": 1629004,
+  "name": "Svi Mykhailiuk",
+  "played": null
+ },
+ {
+  "date": "2026-12-02",
+  "team": "UTA",
+  "player_id": 1630182,
+  "name": "Josh Green",
   "played": null
  }
 ]

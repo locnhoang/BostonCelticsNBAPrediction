@@ -1,61 +1,58 @@
 {
- "generated_at": "2026-11-30T15:33:24+00:00",
+ "generated_at": "2026-12-02T16:00:47+00:00",
  "model_version": "ridge_avail-2026-11-30",
  "season": "2026-27",
  "team_summary": {
   "team": "BOS",
-  "wins": 12,
+  "wins": 13,
   "losses": 8,
-  "proj_wins_median": 53.0,
-  "proj_wins_p10": 46.0,
-  "proj_wins_p25": 50.0,
-  "proj_wins_p75": 57.0,
-  "proj_wins_p90": 60.0,
-  "p_50_wins": 0.7577,
-  "p_playoffs": 0.9887,
-  "p_top6": 0.9481,
-  "p_playin": 0.0519,
-  "p_miss": 0.0,
-  "p_seed1": 0.266,
+  "proj_wins_median": 55.0,
+  "proj_wins_p10": 48.0,
+  "proj_wins_p25": 51.0,
+  "proj_wins_p75": 58.0,
+  "proj_wins_p90": 61.0,
+  "p_50_wins": 0.8416,
+  "p_playoffs": 0.9955,
+  "p_top6": 0.9738,
+  "p_playin": 0.0261,
+  "p_miss": 0.0001,
+  "p_seed1": 0.3457,
   "win_distribution": {
-   "33": 0.0001,
-   "34": 0.0002,
-   "35": 0.0006,
-   "36": 0.0002,
-   "37": 0.0014,
-   "38": 0.0005,
-   "39": 0.0028,
-   "40": 0.0042,
-   "41": 0.0064,
-   "42": 0.0076,
-   "43": 0.0101,
-   "44": 0.0183,
-   "45": 0.0183,
-   "46": 0.0298,
-   "47": 0.0363,
-   "48": 0.0474,
-   "49": 0.0581,
-   "50": 0.0561,
-   "51": 0.0668,
-   "52": 0.0705,
-   "53": 0.0712,
-   "54": 0.0757,
-   "55": 0.0741,
-   "56": 0.0682,
-   "57": 0.0638,
-   "58": 0.0586,
-   "59": 0.0421,
-   "60": 0.0392,
-   "61": 0.0266,
-   "62": 0.0165,
-   "63": 0.0116,
-   "64": 0.0071,
-   "65": 0.0047,
-   "66": 0.0027,
-   "67": 0.0012,
-   "68": 0.0005,
-   "69": 0.0002,
-   "70": 0.0002,
+   "36": 0.0003,
+   "37": 0.0002,
+   "38": 0.0009,
+   "39": 0.0009,
+   "40": 0.0019,
+   "41": 0.0029,
+   "42": 0.0045,
+   "43": 0.0077,
+   "44": 0.0082,
+   "45": 0.0135,
+   "46": 0.0185,
+   "47": 0.0253,
+   "48": 0.0308,
+   "49": 0.0428,
+   "50": 0.047,
+   "51": 0.0525,
+   "52": 0.0648,
+   "53": 0.0746,
+   "54": 0.0748,
+   "55": 0.0774,
+   "56": 0.0788,
+   "57": 0.0717,
+   "58": 0.0672,
+   "59": 0.0583,
+   "60": 0.0472,
+   "61": 0.0417,
+   "62": 0.0308,
+   "63": 0.0207,
+   "64": 0.0146,
+   "65": 0.0084,
+   "66": 0.0055,
+   "67": 0.0029,
+   "68": 0.0017,
+   "69": 0.0004,
+   "70": 0.0005,
    "71": 0.0001
   }
  },
@@ -388,34 +385,13 @@
    "rest_days": 1.0,
    "opp_rest_days": 3.0,
    "b2b": true,
-   "completed": false,
-   "win_prob": 0.5611,
-   "pred_margin": 2.0,
-   "result": null,
-   "pregame_win_prob": null,
-   "drivers": [
-    {
-     "label": "Season strength",
-     "value": 2.7
-    },
-    {
-     "label": "Recent form",
-     "value": 3.2
-    },
-    {
-     "label": "Home court",
-     "value": -1.8
-    },
-    {
-     "label": "Rest & schedule",
-     "value": -2.6
-    },
-    {
-     "label": "Injuries & availability",
-     "value": 0.6
-    }
-   ],
-   "win_prob_healthy": 0.5509
+   "completed": true,
+   "win_prob": null,
+   "pred_margin": null,
+   "result": "W 125-101",
+   "pregame_win_prob": 0.5611,
+   "drivers": null,
+   "win_prob_healthy": null
   },
   {
    "game_id": "0022600329",
@@ -426,18 +402,18 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.8022,
-   "pred_margin": 11.3,
+   "win_prob": 0.8116,
+   "pred_margin": 11.8,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 3.5
+     "value": 3.7
     },
     {
      "label": "Recent form",
-     "value": 6.4
+     "value": 6.3
     },
     {
      "label": "Home court",
@@ -449,10 +425,10 @@
     },
     {
      "label": "Injuries & availability",
-     "value": 0.0
+     "value": 0.4
     }
    ],
-   "win_prob_healthy": null
+   "win_prob_healthy": 0.8116
   },
   {
    "game_id": "0022601201",
@@ -463,18 +439,18 @@
    "opp_rest_days": 3.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.4612,
-   "pred_margin": -1.3,
+   "win_prob": 0.4733,
+   "pred_margin": -0.9,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 0.0
+     "value": 0.2
     },
     {
      "label": "Recent form",
-     "value": 0.7
+     "value": 0.9
     },
     {
      "label": "Home court",
@@ -500,18 +476,18 @@
    "opp_rest_days": 3.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.7988,
-   "pred_margin": 11.1,
+   "win_prob": 0.8151,
+   "pred_margin": 11.9,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 5.8
+     "value": 6.1
     },
     {
      "label": "Recent form",
-     "value": 7.4
+     "value": 7.9
     },
     {
      "label": "Home court",
@@ -537,18 +513,18 @@
    "opp_rest_days": 2.0,
    "b2b": true,
    "completed": false,
-   "win_prob": 0.8334,
-   "pred_margin": 12.9,
+   "win_prob": 0.8502,
+   "pred_margin": 13.8,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 5.7
+     "value": 6.0
     },
     {
      "label": "Recent form",
-     "value": 6.9
+     "value": 7.5
     },
     {
      "label": "Home court",
@@ -574,18 +550,18 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.8529,
-   "pred_margin": 14.0,
+   "win_prob": 0.8684,
+   "pred_margin": 14.9,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 5.7
+     "value": 6.0
     },
     {
      "label": "Recent form",
-     "value": 6.9
+     "value": 7.5
     },
     {
      "label": "Home court",
@@ -611,8 +587,8 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.846,
-   "pred_margin": 13.6,
+   "win_prob": 0.8502,
+   "pred_margin": 13.8,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
@@ -622,7 +598,7 @@
     },
     {
      "label": "Recent form",
-     "value": 6.4
+     "value": 6.6
     },
     {
      "label": "Home court",
@@ -648,18 +624,18 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.5738,
-   "pred_margin": 2.5,
+   "win_prob": 0.5856,
+   "pred_margin": 2.9,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 0.0
+     "value": 0.2
     },
     {
      "label": "Recent form",
-     "value": 0.7
+     "value": 0.9
     },
     {
      "label": "Home court",
@@ -685,18 +661,18 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.5944,
-   "pred_margin": 3.2,
+   "win_prob": 0.6319,
+   "pred_margin": 4.5,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 0.7
+     "value": 1.2
     },
     {
      "label": "Recent form",
-     "value": 0.6
+     "value": 1.4
     },
     {
      "label": "Home court",
@@ -722,18 +698,18 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.6588,
-   "pred_margin": 5.4,
+   "win_prob": 0.673,
+   "pred_margin": 6.0,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 1.4
+     "value": 1.5
     },
     {
      "label": "Recent form",
-     "value": 2.3
+     "value": 2.7
     },
     {
      "label": "Home court",
@@ -759,18 +735,18 @@
    "opp_rest_days": 1.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.7485,
-   "pred_margin": 8.9,
+   "win_prob": 0.7871,
+   "pred_margin": 10.6,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 2.0
+     "value": 2.8
     },
     {
      "label": "Recent form",
-     "value": 3.2
+     "value": 4.1
     },
     {
      "label": "Home court",
@@ -796,18 +772,18 @@
    "opp_rest_days": 1.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.7493,
-   "pred_margin": 8.9,
+   "win_prob": 0.7558,
+   "pred_margin": 9.2,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 4.0
+     "value": 4.1
     },
     {
      "label": "Recent form",
-     "value": 5.2
+     "value": 5.4
     },
     {
      "label": "Home court",
@@ -833,8 +809,8 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.7743,
-   "pred_margin": 10.0,
+   "win_prob": 0.7795,
+   "pred_margin": 10.2,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
@@ -844,7 +820,7 @@
     },
     {
      "label": "Recent form",
-     "value": 6.4
+     "value": 6.6
     },
     {
      "label": "Home court",
@@ -870,18 +846,18 @@
    "opp_rest_days": 4.0,
    "b2b": true,
    "completed": false,
-   "win_prob": 0.4034,
-   "pred_margin": -3.3,
+   "win_prob": 0.4417,
+   "pred_margin": -1.9,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 0.7
+     "value": 1.2
     },
     {
      "label": "Recent form",
-     "value": 0.6
+     "value": 1.4
     },
     {
      "label": "Home court",
@@ -907,18 +883,18 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.598,
-   "pred_margin": 3.3,
+   "win_prob": 0.6349,
+   "pred_margin": 4.6,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 2.2
+     "value": 2.8
     },
     {
      "label": "Recent form",
-     "value": 3.6
+     "value": 4.3
     },
     {
      "label": "Home court",
@@ -944,18 +920,18 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.4841,
-   "pred_margin": -0.5,
+   "win_prob": 0.5149,
+   "pred_margin": 0.5,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 0.5
+     "value": 0.9
     },
     {
      "label": "Recent form",
-     "value": 0.8
+     "value": 1.5
     },
     {
      "label": "Home court",
@@ -981,14 +957,14 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.7344,
+   "win_prob": 0.7332,
    "pred_margin": 8.3,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 4.1
+     "value": 4.0
     },
     {
      "label": "Recent form",
@@ -1018,18 +994,18 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.5233,
-   "pred_margin": 0.8,
+   "win_prob": 0.5458,
+   "pred_margin": 1.5,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 0.1
+     "value": 0.2
     },
     {
      "label": "Recent form",
-     "value": -1.1
+     "value": -0.5
     },
     {
      "label": "Home court",
@@ -1055,18 +1031,18 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.6124,
-   "pred_margin": 3.8,
+   "win_prob": 0.6446,
+   "pred_margin": 4.9,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 1.0
+     "value": 1.4
     },
     {
      "label": "Recent form",
-     "value": 1.0
+     "value": 1.7
     },
     {
      "label": "Home court",
@@ -1092,18 +1068,18 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.8723,
-   "pred_margin": 15.1,
+   "win_prob": 0.8843,
+   "pred_margin": 15.9,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 5.8
+     "value": 6.1
     },
     {
      "label": "Recent form",
-     "value": 7.4
+     "value": 7.9
     },
     {
      "label": "Home court",
@@ -1129,18 +1105,18 @@
    "opp_rest_days": 1.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.8312,
-   "pred_margin": 12.8,
+   "win_prob": 0.8482,
+   "pred_margin": 13.7,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 5.7
+     "value": 6.0
     },
     {
      "label": "Recent form",
-     "value": 6.9
+     "value": 7.5
     },
     {
      "label": "Home court",
@@ -1166,18 +1142,18 @@
    "opp_rest_days": 1.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.8729,
-   "pred_margin": 15.2,
+   "win_prob": 0.8665,
+   "pred_margin": 14.8,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 5.2
+     "value": 4.9
     },
     {
      "label": "Recent form",
-     "value": 5.7
+     "value": 5.6
     },
     {
      "label": "Home court",
@@ -1203,18 +1179,18 @@
    "opp_rest_days": 2.0,
    "b2b": true,
    "completed": false,
-   "win_prob": 0.6557,
-   "pred_margin": 5.3,
+   "win_prob": 0.6688,
+   "pred_margin": 5.8,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 1.6
+     "value": 1.8
     },
     {
      "label": "Recent form",
-     "value": 3.1
+     "value": 3.4
     },
     {
      "label": "Home court",
@@ -1240,18 +1216,18 @@
    "opp_rest_days": 1.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.8365,
-   "pred_margin": 13.0,
+   "win_prob": 0.8385,
+   "pred_margin": 13.1,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 3.5
+     "value": 3.7
     },
     {
      "label": "Recent form",
-     "value": 6.4
+     "value": 6.3
     },
     {
      "label": "Home court",
@@ -1277,18 +1253,18 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.7026,
-   "pred_margin": 7.1,
+   "win_prob": 0.7257,
+   "pred_margin": 8.0,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 2.7
+     "value": 3.0
     },
     {
      "label": "Recent form",
-     "value": 2.6
+     "value": 3.2
     },
     {
      "label": "Home court",
@@ -1314,14 +1290,14 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.8289,
+   "win_prob": 0.828,
    "pred_margin": 12.6,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 4.1
+     "value": 4.0
     },
     {
      "label": "Recent form",
@@ -1351,18 +1327,18 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.7354,
-   "pred_margin": 8.4,
+   "win_prob": 0.766,
+   "pred_margin": 9.7,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 2.2
+     "value": 2.8
     },
     {
      "label": "Recent form",
-     "value": 3.6
+     "value": 4.3
     },
     {
      "label": "Home court",
@@ -1388,18 +1364,18 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.6047,
-   "pred_margin": 3.5,
+   "win_prob": 0.6305,
+   "pred_margin": 4.4,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 2.7
+     "value": 3.0
     },
     {
      "label": "Recent form",
-     "value": 2.6
+     "value": 3.2
     },
     {
      "label": "Home court",
@@ -1425,18 +1401,18 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.6144,
-   "pred_margin": 3.9,
+   "win_prob": 0.6437,
+   "pred_margin": 4.9,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 0.5
+     "value": 0.9
     },
     {
      "label": "Recent form",
-     "value": 0.8
+     "value": 1.5
     },
     {
      "label": "Home court",
@@ -1462,18 +1438,18 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.7305,
-   "pred_margin": 8.2,
+   "win_prob": 0.7331,
+   "pred_margin": 8.3,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 3.5
+     "value": 3.7
     },
     {
      "label": "Recent form",
-     "value": 6.4
+     "value": 6.3
     },
     {
      "label": "Home court",
@@ -1499,18 +1475,18 @@
    "opp_rest_days": 2.0,
    "b2b": true,
    "completed": false,
-   "win_prob": 0.4278,
-   "pred_margin": -2.4,
+   "win_prob": 0.4582,
+   "pred_margin": -1.4,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 0.5
+     "value": 0.9
     },
     {
      "label": "Recent form",
-     "value": 1.3
+     "value": 2.0
     },
     {
      "label": "Home court",
@@ -1536,18 +1512,18 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.5653,
-   "pred_margin": 2.2,
+   "win_prob": 0.5794,
+   "pred_margin": 2.7,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 1.6
+     "value": 1.8
     },
     {
      "label": "Recent form",
-     "value": 3.1
+     "value": 3.4
     },
     {
      "label": "Home court",
@@ -1573,18 +1549,18 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.6748,
-   "pred_margin": 6.0,
+   "win_prob": 0.7055,
+   "pred_margin": 7.2,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 1.5
+     "value": 1.8
     },
     {
      "label": "Recent form",
-     "value": 2.8
+     "value": 3.6
     },
     {
      "label": "Home court",
@@ -1610,18 +1586,18 @@
    "opp_rest_days": 1.0,
    "b2b": true,
    "completed": false,
-   "win_prob": 0.7574,
-   "pred_margin": 9.3,
+   "win_prob": 0.7798,
+   "pred_margin": 10.3,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 3.1
+     "value": 3.5
     },
     {
      "label": "Recent form",
-     "value": 3.9
+     "value": 4.4
     },
     {
      "label": "Home court",
@@ -1647,8 +1623,8 @@
    "opp_rest_days": 3.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.5449,
-   "pred_margin": 1.5,
+   "win_prob": 0.5577,
+   "pred_margin": 1.9,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
@@ -1658,7 +1634,7 @@
     },
     {
      "label": "Recent form",
-     "value": -0.8
+     "value": -0.3
     },
     {
      "label": "Home court",
@@ -1684,18 +1660,18 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.7026,
-   "pred_margin": 7.1,
+   "win_prob": 0.7257,
+   "pred_margin": 8.0,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 2.7
+     "value": 3.0
     },
     {
      "label": "Recent form",
-     "value": 2.6
+     "value": 3.2
     },
     {
      "label": "Home court",
@@ -1721,18 +1697,18 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.5391,
-   "pred_margin": 1.3,
+   "win_prob": 0.5529,
+   "pred_margin": 1.8,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 1.2
+     "value": 1.4
     },
     {
      "label": "Recent form",
-     "value": 2.0
+     "value": 2.2
     },
     {
      "label": "Home court",
@@ -1758,18 +1734,18 @@
    "opp_rest_days": 1.0,
    "b2b": true,
    "completed": false,
-   "win_prob": 0.5417,
-   "pred_margin": 1.4,
+   "win_prob": 0.5732,
+   "pred_margin": 2.5,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 2.5
+     "value": 2.8
     },
     {
      "label": "Recent form",
-     "value": 0.5
+     "value": 1.2
     },
     {
      "label": "Home court",
@@ -1795,18 +1771,18 @@
    "opp_rest_days": 1.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.7516,
-   "pred_margin": 9.0,
+   "win_prob": 0.7898,
+   "pred_margin": 10.7,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 2.0
+     "value": 2.8
     },
     {
      "label": "Recent form",
-     "value": 3.2
+     "value": 4.1
     },
     {
      "label": "Home court",
@@ -1832,8 +1808,8 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.4485,
-   "pred_margin": -1.7,
+   "win_prob": 0.4613,
+   "pred_margin": -1.3,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
@@ -1843,7 +1819,7 @@
     },
     {
      "label": "Recent form",
-     "value": -0.8
+     "value": -0.3
     },
     {
      "label": "Home court",
@@ -1869,18 +1845,18 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.7536,
-   "pred_margin": 9.1,
+   "win_prob": 0.7438,
+   "pred_margin": 8.7,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 5.2
+     "value": 4.9
     },
     {
      "label": "Recent form",
-     "value": 5.7
+     "value": 5.6
     },
     {
      "label": "Home court",
@@ -1906,18 +1882,18 @@
    "opp_rest_days": 3.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.4612,
-   "pred_margin": -1.3,
+   "win_prob": 0.4733,
+   "pred_margin": -0.9,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 0.0
+     "value": 0.2
     },
     {
      "label": "Recent form",
-     "value": 0.7
+     "value": 0.9
     },
     {
      "label": "Home court",
@@ -1943,18 +1919,18 @@
    "opp_rest_days": 3.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.6899,
-   "pred_margin": 6.6,
+   "win_prob": 0.7024,
+   "pred_margin": 7.1,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 1.6
+     "value": 1.8
     },
     {
      "label": "Recent form",
-     "value": 3.1
+     "value": 3.4
     },
     {
      "label": "Home court",
@@ -1980,18 +1956,18 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.7227,
-   "pred_margin": 7.9,
+   "win_prob": 0.7295,
+   "pred_margin": 8.1,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 4.0
+     "value": 4.1
     },
     {
      "label": "Recent form",
-     "value": 5.2
+     "value": 5.4
     },
     {
      "label": "Home court",
@@ -2017,18 +1993,18 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.6608,
-   "pred_margin": 5.5,
+   "win_prob": 0.6895,
+   "pred_margin": 6.6,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 2.5
+     "value": 2.8
     },
     {
      "label": "Recent form",
-     "value": 0.5
+     "value": 1.2
     },
     {
      "label": "Home court",
@@ -2054,18 +2030,18 @@
    "opp_rest_days": 2.0,
    "b2b": true,
    "completed": false,
-   "win_prob": 0.5899,
-   "pred_margin": 3.0,
+   "win_prob": 0.6033,
+   "pred_margin": 3.5,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 1.2
+     "value": 1.4
     },
     {
      "label": "Recent form",
-     "value": 2.0
+     "value": 2.2
     },
     {
      "label": "Home court",
@@ -2091,18 +2067,18 @@
    "opp_rest_days": 3.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.481,
-   "pred_margin": -0.6,
+   "win_prob": 0.515,
+   "pred_margin": 0.5,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 1.0
+     "value": 1.4
     },
     {
      "label": "Recent form",
-     "value": 1.0
+     "value": 1.7
     },
     {
      "label": "Home court",
@@ -2128,18 +2104,18 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.8998,
-   "pred_margin": 17.0,
+   "win_prob": 0.9099,
+   "pred_margin": 17.8,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 6.2
+     "value": 6.6
     },
     {
      "label": "Recent form",
-     "value": 9.1
+     "value": 9.4
     },
     {
      "label": "Home court",
@@ -2165,18 +2141,18 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.7482,
-   "pred_margin": 8.9,
+   "win_prob": 0.7646,
+   "pred_margin": 9.6,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 2.4
+     "value": 2.7
     },
     {
      "label": "Recent form",
-     "value": 4.0
+     "value": 4.4
     },
     {
      "label": "Home court",
@@ -2202,18 +2178,18 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.8636,
-   "pred_margin": 14.6,
+   "win_prob": 0.8659,
+   "pred_margin": 14.7,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 5.2
+     "value": 5.3
     },
     {
      "label": "Recent form",
-     "value": 6.7
+     "value": 6.8
     },
     {
      "label": "Home court",
@@ -2239,18 +2215,18 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.8055,
-   "pred_margin": 11.5,
+   "win_prob": 0.8214,
+   "pred_margin": 12.2,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 5.8
+     "value": 6.1
     },
     {
      "label": "Recent form",
-     "value": 7.4
+     "value": 7.9
     },
     {
      "label": "Home court",
@@ -2276,18 +2252,18 @@
    "opp_rest_days": 3.0,
    "b2b": true,
    "completed": false,
-   "win_prob": 0.4085,
-   "pred_margin": -3.1,
+   "win_prob": 0.4512,
+   "pred_margin": -1.6,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": -1.1
+     "value": -0.5
     },
     {
      "label": "Recent form",
-     "value": -1.9
+     "value": -1.1
     },
     {
      "label": "Home court",
@@ -2313,18 +2289,18 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.5539,
-   "pred_margin": 1.8,
+   "win_prob": 0.5693,
+   "pred_margin": 2.3,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 1.4
+     "value": 1.5
     },
     {
      "label": "Recent form",
-     "value": 2.3
+     "value": 2.7
     },
     {
      "label": "Home court",
@@ -2350,18 +2326,18 @@
    "opp_rest_days": 2.0,
    "b2b": true,
    "completed": false,
-   "win_prob": 0.7364,
-   "pred_margin": 8.4,
+   "win_prob": 0.7399,
+   "pred_margin": 8.6,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 5.2
+     "value": 5.3
     },
     {
      "label": "Recent form",
-     "value": 6.7
+     "value": 6.8
     },
     {
      "label": "Home court",
@@ -2387,18 +2363,18 @@
    "opp_rest_days": 1.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.7709,
-   "pred_margin": 9.9,
+   "win_prob": 0.7615,
+   "pred_margin": 9.5,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 5.2
+     "value": 4.9
     },
     {
      "label": "Recent form",
-     "value": 5.7
+     "value": 5.6
     },
     {
      "label": "Home court",
@@ -2424,18 +2400,18 @@
    "opp_rest_days": 1.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.6582,
-   "pred_margin": 5.4,
+   "win_prob": 0.7033,
+   "pred_margin": 7.1,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 2.0
+     "value": 2.8
     },
     {
      "label": "Recent form",
-     "value": 3.2
+     "value": 4.1
     },
     {
      "label": "Home court",
@@ -2461,18 +2437,18 @@
    "opp_rest_days": 3.0,
    "b2b": true,
    "completed": false,
-   "win_prob": 0.6071,
-   "pred_margin": 3.6,
+   "win_prob": 0.622,
+   "pred_margin": 4.1,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 1.4
+     "value": 1.5
     },
     {
      "label": "Recent form",
-     "value": 2.3
+     "value": 2.7
     },
     {
      "label": "Home court",
@@ -2498,18 +2474,18 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.4974,
-   "pred_margin": -0.1,
+   "win_prob": 0.5314,
+   "pred_margin": 1.0,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 1.0
+     "value": 1.4
     },
     {
      "label": "Recent form",
-     "value": 1.0
+     "value": 1.7
     },
     {
      "label": "Home court",
@@ -2535,18 +2511,18 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.6323,
-   "pred_margin": 4.5,
+   "win_prob": 0.6518,
+   "pred_margin": 5.2,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 2.4
+     "value": 2.7
     },
     {
      "label": "Recent form",
-     "value": 4.0
+     "value": 4.4
     },
     {
      "label": "Home court",
@@ -2572,18 +2548,18 @@
    "opp_rest_days": 3.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.4986,
-   "pred_margin": -0.0,
+   "win_prob": 0.5293,
+   "pred_margin": 1.0,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
     {
      "label": "Season strength",
-     "value": 0.5
+     "value": 0.9
     },
     {
      "label": "Recent form",
-     "value": 1.3
+     "value": 2.0
     },
     {
      "label": "Home court",
@@ -2609,8 +2585,8 @@
    "opp_rest_days": 2.0,
    "b2b": false,
    "completed": false,
-   "win_prob": 0.8848,
-   "pred_margin": 16.0,
+   "win_prob": 0.8847,
+   "pred_margin": 15.9,
    "result": null,
    "pregame_win_prob": null,
    "drivers": [
@@ -2639,17 +2615,17 @@
   }
  ],
  "seed_probabilities": {
-  "1": 0.266,
-  "2": 0.2217,
-  "3": 0.1749,
-  "4": 0.1249,
-  "5": 0.0984,
-  "6": 0.0622,
-  "7": 0.0324,
-  "8": 0.014,
-  "9": 0.0047,
-  "10": 0.0008,
-  "11": 0.0,
+  "1": 0.3457,
+  "2": 0.2383,
+  "3": 0.1642,
+  "4": 0.1191,
+  "5": 0.0675,
+  "6": 0.039,
+  "7": 0.0179,
+  "8": 0.006,
+  "9": 0.0022,
+  "10": 0.0,
+  "11": 0.0001,
   "12": 0.0,
   "13": 0.0,
   "14": 0.0,
@@ -2658,399 +2634,399 @@
  "conference_table": [
   {
    "team": "BOS",
-   "wins": 12,
+   "wins": 13,
    "losses": 8,
-   "proj_wins": 53.2,
-   "p_playoffs": 0.9887,
-   "p_top6": 0.9481,
-   "p_seed1": 0.266
+   "proj_wins": 54.7,
+   "p_playoffs": 0.9955,
+   "p_top6": 0.9738,
+   "p_seed1": 0.3457
   },
   {
    "team": "DET",
-   "wins": 12,
+   "wins": 13,
    "losses": 7,
-   "proj_wins": 53.0,
-   "p_playoffs": 0.9883,
-   "p_top6": 0.9395,
-   "p_seed1": 0.2577
+   "proj_wins": 53.7,
+   "p_playoffs": 0.9886,
+   "p_top6": 0.9573,
+   "p_seed1": 0.2748
   },
   {
    "team": "ATL",
    "wins": 13,
-   "losses": 6,
-   "proj_wins": 51.9,
-   "p_playoffs": 0.9758,
-   "p_top6": 0.9098,
-   "p_seed1": 0.2083
+   "losses": 7,
+   "proj_wins": 50.9,
+   "p_playoffs": 0.9689,
+   "p_top6": 0.8929,
+   "p_seed1": 0.1448
+  },
+  {
+   "team": "PHI",
+   "wins": 17,
+   "losses": 5,
+   "proj_wins": 49.5,
+   "p_playoffs": 0.9499,
+   "p_top6": 0.8514,
+   "p_seed1": 0.0909
+  },
+  {
+   "team": "MIA",
+   "wins": 13,
+   "losses": 7,
+   "proj_wins": 49.1,
+   "p_playoffs": 0.9477,
+   "p_top6": 0.8325,
+   "p_seed1": 0.0786
   },
   {
    "team": "NYK",
    "wins": 12,
-   "losses": 8,
-   "proj_wins": 50.0,
-   "p_playoffs": 0.9622,
-   "p_top6": 0.8501,
-   "p_seed1": 0.1083
-  },
-  {
-   "team": "MIA",
-   "wins": 12,
-   "losses": 7,
+   "losses": 9,
    "proj_wins": 48.4,
-   "p_playoffs": 0.9283,
-   "p_top6": 0.7793,
-   "p_seed1": 0.0733
-  },
-  {
-   "team": "PHI",
-   "wins": 16,
-   "losses": 5,
-   "proj_wins": 48.4,
-   "p_playoffs": 0.9285,
-   "p_top6": 0.7827,
-   "p_seed1": 0.0748
-  },
-  {
-   "team": "CLE",
-   "wins": 9,
-   "losses": 11,
-   "proj_wins": 41.4,
-   "p_playoffs": 0.6671,
-   "p_top6": 0.2779,
-   "p_seed1": 0.0044
-  },
-  {
-   "team": "TOR",
-   "wins": 8,
-   "losses": 11,
-   "proj_wins": 40.6,
-   "p_playoffs": 0.6257,
-   "p_top6": 0.2554,
-   "p_seed1": 0.0041
+   "p_playoffs": 0.9456,
+   "p_top6": 0.8081,
+   "p_seed1": 0.0594
   },
   {
    "team": "ORL",
    "wins": 9,
    "losses": 10,
-   "proj_wins": 40.2,
-   "p_playoffs": 0.5822,
-   "p_top6": 0.2229,
-   "p_seed1": 0.0031
+   "proj_wins": 40.0,
+   "p_playoffs": 0.5854,
+   "p_top6": 0.2336,
+   "p_seed1": 0.0022
+  },
+  {
+   "team": "TOR",
+   "wins": 8,
+   "losses": 12,
+   "proj_wins": 39.9,
+   "p_playoffs": 0.6026,
+   "p_top6": 0.2214,
+   "p_seed1": 0.0023
+  },
+  {
+   "team": "CLE",
+   "wins": 9,
+   "losses": 12,
+   "proj_wins": 38.9,
+   "p_playoffs": 0.5223,
+   "p_top6": 0.1633,
+   "p_seed1": 0.0012
   },
   {
    "team": "CHI",
-   "wins": 7,
+   "wins": 8,
    "losses": 12,
-   "proj_wins": 33.1,
-   "p_playoffs": 0.1828,
-   "p_top6": 0.0251,
-   "p_seed1": 0.0
+   "proj_wins": 34.4,
+   "p_playoffs": 0.2437,
+   "p_top6": 0.041,
+   "p_seed1": 0.0001
   },
   {
    "team": "IND",
-   "wins": 6,
+   "wins": 7,
    "losses": 14,
-   "proj_wins": 28.6,
-   "p_playoffs": 0.0534,
-   "p_top6": 0.0021,
+   "proj_wins": 31.1,
+   "p_playoffs": 0.1146,
+   "p_top6": 0.0108,
    "p_seed1": 0.0
   },
   {
    "team": "CHA",
-   "wins": 4,
+   "wins": 5,
    "losses": 14,
-   "proj_wins": 28.4,
-   "p_playoffs": 0.0658,
-   "p_top6": 0.0049,
+   "proj_wins": 29.9,
+   "p_playoffs": 0.0928,
+   "p_top6": 0.012,
    "p_seed1": 0.0
   },
   {
    "team": "WAS",
    "wins": 7,
-   "losses": 13,
-   "proj_wins": 27.4,
-   "p_playoffs": 0.0342,
-   "p_top6": 0.0019,
+   "losses": 14,
+   "proj_wins": 26.6,
+   "p_playoffs": 0.0231,
+   "p_top6": 0.0014,
+   "p_seed1": 0.0
+  },
+  {
+   "team": "MIL",
+   "wins": 4,
+   "losses": 18,
+   "proj_wins": 24.4,
+   "p_playoffs": 0.0107,
+   "p_top6": 0.0002,
    "p_seed1": 0.0
   },
   {
    "team": "BKN",
    "wins": 5,
-   "losses": 14,
-   "proj_wins": 24.2,
-   "p_playoffs": 0.0102,
+   "losses": 15,
+   "proj_wins": 23.8,
+   "p_playoffs": 0.0086,
    "p_top6": 0.0003,
-   "p_seed1": 0.0
-  },
-  {
-   "team": "MIL",
-   "wins": 3,
-   "losses": 18,
-   "proj_wins": 22.5,
-   "p_playoffs": 0.0068,
-   "p_top6": 0.0,
    "p_seed1": 0.0
   }
  ],
  "metrics": {
   "live": {
-   "n": 6,
-   "log_loss": 1.0466,
-   "brier": 0.3823,
-   "accuracy": 0.3333
+   "n": 7,
+   "log_loss": 0.9797,
+   "brier": 0.3552,
+   "accuracy": 0.4286
   },
   "record": {
    "since": "2026-11-18",
-   "correct": 2,
+   "correct": 3,
    "wrong": 4
   }
  },
  "team_context": {
   "ATL": {
    "wins": 13,
-   "losses": 6,
+   "losses": 7,
    "conf_rank": 2,
-   "games_back": 2.0,
-   "last10": "8-2",
-   "streak": "W6",
-   "off_rating": 110.6,
-   "def_rating": 106.7,
-   "net_rating": 3.9,
-   "off_rank": 18,
-   "def_rank": 6,
+   "games_back": 3.0,
+   "last10": "7-3",
+   "streak": "L1",
+   "off_rating": 109.9,
+   "def_rating": 106.5,
+   "net_rating": 3.5,
+   "off_rank": 19,
+   "def_rank": 5,
    "net_rank": 10
   },
   "BKN": {
    "wins": 5,
-   "losses": 14,
-   "conf_rank": 13,
-   "games_back": 10.0,
+   "losses": 15,
+   "conf_rank": 14,
+   "games_back": 11.0,
    "last10": "3-7",
-   "streak": "W1",
+   "streak": "L1",
    "off_rating": 108.9,
-   "def_rating": 117.2,
+   "def_rating": 117.3,
    "net_rating": -8.3,
    "off_rank": 21,
-   "def_rank": 29,
+   "def_rank": 30,
    "net_rank": 27
   },
   "BOS": {
-   "wins": 12,
+   "wins": 13,
    "losses": 8,
    "conf_rank": 5,
    "games_back": 3.5,
    "last10": "4-6",
-   "streak": "L2",
-   "off_rating": 111.7,
-   "def_rating": 104.3,
-   "net_rating": 7.5,
-   "off_rank": 14,
-   "def_rank": 3,
-   "net_rank": 5
+   "streak": "W1",
+   "off_rating": 112.2,
+   "def_rating": 104.0,
+   "net_rating": 8.3,
+   "off_rank": 12,
+   "def_rank": 2,
+   "net_rank": 4
   },
   "CHA": {
-   "wins": 4,
+   "wins": 5,
    "losses": 14,
-   "conf_rank": 14,
+   "conf_rank": 13,
    "games_back": 10.5,
-   "last10": "1-9",
-   "streak": "L7",
-   "off_rating": 103.5,
+   "last10": "2-8",
+   "streak": "W1",
+   "off_rating": 104.6,
    "def_rating": 113.0,
-   "net_rating": -9.5,
-   "off_rank": 30,
-   "def_rank": 19,
+   "net_rating": -8.4,
+   "off_rank": 29,
+   "def_rank": 20,
    "net_rank": 28
   },
   "CHI": {
-   "wins": 7,
+   "wins": 8,
    "losses": 12,
-   "conf_rank": 10,
+   "conf_rank": 9,
    "games_back": 8.0,
-   "last10": "6-4",
-   "streak": "W3",
-   "off_rating": 110.0,
-   "def_rating": 115.5,
-   "net_rating": -5.5,
-   "off_rank": 20,
-   "def_rank": 26,
+   "last10": "7-3",
+   "streak": "W4",
+   "off_rating": 110.5,
+   "def_rating": 115.4,
+   "net_rating": -4.9,
+   "off_rank": 17,
+   "def_rank": 27,
    "net_rank": 22
   },
   "CLE": {
    "wins": 9,
-   "losses": 11,
+   "losses": 12,
    "conf_rank": 8,
-   "games_back": 6.5,
+   "games_back": 7.5,
    "last10": "4-6",
-   "streak": "L3",
-   "off_rating": 114.5,
-   "def_rating": 114.4,
-   "net_rating": 0.1,
+   "streak": "L4",
+   "off_rating": 114.1,
+   "def_rating": 114.8,
+   "net_rating": -0.7,
    "off_rank": 5,
    "def_rank": 24,
    "net_rank": 17
   },
   "DAL": {
    "wins": 12,
-   "losses": 7,
+   "losses": 8,
    "conf_rank": 7,
    "games_back": 4.0,
-   "last10": "7-3",
-   "streak": "W5",
-   "off_rating": 111.0,
-   "def_rating": 109.9,
-   "net_rating": 1.1,
-   "off_rank": 15,
+   "last10": "6-4",
+   "streak": "L1",
+   "off_rating": 110.4,
+   "def_rating": 110.5,
+   "net_rating": -0.1,
+   "off_rank": 18,
    "def_rank": 12,
-   "net_rank": 14
+   "net_rank": 15
   },
   "DEN": {
    "wins": 11,
-   "losses": 7,
+   "losses": 8,
    "conf_rank": 8,
    "games_back": 4.5,
    "last10": "6-4",
-   "streak": "L1",
-   "off_rating": 114.1,
-   "def_rating": 113.6,
-   "net_rating": 0.4,
-   "off_rank": 7,
+   "streak": "L2",
+   "off_rating": 113.1,
+   "def_rating": 113.4,
+   "net_rating": -0.3,
+   "off_rank": 8,
    "def_rank": 22,
    "net_rank": 16
   },
   "DET": {
-   "wins": 12,
+   "wins": 13,
    "losses": 7,
    "conf_rank": 3,
    "games_back": 3.0,
    "last10": "6-4",
-   "streak": "L1",
-   "off_rating": 111.9,
-   "def_rating": 106.5,
-   "net_rating": 5.4,
-   "off_rank": 12,
-   "def_rank": 5,
-   "net_rank": 8
+   "streak": "W1",
+   "off_rating": 111.8,
+   "def_rating": 106.0,
+   "net_rating": 5.8,
+   "off_rank": 13,
+   "def_rank": 4,
+   "net_rank": 7
   },
   "GSW": {
    "wins": 11,
-   "losses": 9,
+   "losses": 10,
    "conf_rank": 9,
    "games_back": 5.5,
-   "last10": "4-6",
-   "streak": "W1",
-   "off_rating": 110.0,
-   "def_rating": 110.8,
-   "net_rating": -0.7,
-   "off_rank": 19,
-   "def_rank": 14,
+   "last10": "3-7",
+   "streak": "L1",
+   "off_rating": 109.7,
+   "def_rating": 110.6,
+   "net_rating": -0.9,
+   "off_rank": 20,
+   "def_rank": 13,
    "net_rank": 18
   },
   "HOU": {
-   "wins": 15,
+   "wins": 17,
    "losses": 5,
-   "conf_rank": 3,
-   "games_back": 1.5,
+   "conf_rank": 1,
+   "games_back": 0.0,
    "last10": "8-2",
-   "streak": "W3",
-   "off_rating": 119.1,
-   "def_rating": 109.5,
-   "net_rating": 9.6,
+   "streak": "W5",
+   "off_rating": 119.0,
+   "def_rating": 109.8,
+   "net_rating": 9.2,
    "off_rank": 1,
    "def_rank": 11,
    "net_rank": 3
   },
   "IND": {
-   "wins": 6,
+   "wins": 7,
    "losses": 14,
-   "conf_rank": 12,
+   "conf_rank": 11,
    "games_back": 9.5,
-   "last10": "3-7",
-   "streak": "L2",
-   "off_rating": 108.0,
-   "def_rating": 112.1,
-   "net_rating": -4.1,
+   "last10": "4-6",
+   "streak": "W1",
+   "off_rating": 108.6,
+   "def_rating": 111.8,
+   "net_rating": -3.2,
    "off_rank": 24,
    "def_rank": 17,
    "net_rank": 21
   },
   "LAC": {
-   "wins": 4,
+   "wins": 5,
    "losses": 15,
    "conf_rank": 13,
-   "games_back": 12.0,
-   "last10": "2-8",
-   "streak": "L7",
+   "games_back": 11.0,
+   "last10": "3-7",
+   "streak": "W1",
    "off_rating": 107.8,
-   "def_rating": 114.5,
-   "net_rating": -6.8,
-   "off_rank": 26,
-   "def_rank": 25,
-   "net_rank": 24
+   "def_rating": 113.7,
+   "net_rating": -5.9,
+   "off_rank": 27,
+   "def_rank": 23,
+   "net_rank": 23
   },
   "LAL": {
    "wins": 16,
-   "losses": 4,
-   "conf_rank": 2,
+   "losses": 5,
+   "conf_rank": 3,
    "games_back": 0.5,
-   "last10": "8-2",
-   "streak": "W1",
-   "off_rating": 115.2,
-   "def_rating": 109.1,
-   "net_rating": 6.1,
+   "last10": "7-3",
+   "streak": "L1",
+   "off_rating": 115.0,
+   "def_rating": 109.4,
+   "net_rating": 5.6,
    "off_rank": 4,
    "def_rank": 10,
-   "net_rank": 7
+   "net_rank": 8
   },
   "MEM": {
    "wins": 15,
-   "losses": 6,
-   "conf_rank": 4,
+   "losses": 7,
+   "conf_rank": 5,
    "games_back": 2.0,
-   "last10": "8-2",
-   "streak": "L1",
-   "off_rating": 117.1,
+   "last10": "7-3",
+   "streak": "L2",
+   "off_rating": 116.4,
    "def_rating": 108.8,
-   "net_rating": 8.2,
+   "net_rating": 7.6,
    "off_rank": 2,
    "def_rank": 8,
-   "net_rank": 4
+   "net_rank": 5
   },
   "MIA": {
-   "wins": 12,
+   "wins": 13,
    "losses": 7,
    "conf_rank": 4,
    "games_back": 3.0,
    "last10": "9-1",
-   "streak": "W2",
-   "off_rating": 114.4,
-   "def_rating": 113.3,
-   "net_rating": 1.1,
+   "streak": "W3",
+   "off_rating": 113.7,
+   "def_rating": 112.5,
+   "net_rating": 1.2,
    "off_rank": 6,
-   "def_rank": 20,
-   "net_rank": 15
+   "def_rank": 19,
+   "net_rank": 14
   },
   "MIL": {
-   "wins": 3,
+   "wins": 4,
    "losses": 18,
    "conf_rank": 15,
    "games_back": 13.0,
-   "last10": "2-8",
-   "streak": "W1",
-   "off_rating": 106.8,
-   "def_rating": 117.0,
-   "net_rating": -10.2,
-   "off_rank": 27,
-   "def_rank": 28,
+   "last10": "3-7",
+   "streak": "W2",
+   "off_rating": 107.8,
+   "def_rating": 117.2,
+   "net_rating": -9.4,
+   "off_rank": 26,
+   "def_rank": 29,
    "net_rank": 29
   },
   "MIN": {
-   "wins": 15,
+   "wins": 16,
    "losses": 6,
-   "conf_rank": 5,
-   "games_back": 2.0,
+   "conf_rank": 4,
+   "games_back": 1.0,
    "last10": "7-3",
-   "streak": "W1",
+   "streak": "W2",
    "off_rating": 112.4,
    "def_rating": 102.7,
    "net_rating": 9.7,
@@ -3059,44 +3035,44 @@
    "net_rank": 2
   },
   "NOP": {
-   "wins": 6,
+   "wins": 7,
    "losses": 15,
    "conf_rank": 12,
-   "games_back": 11.0,
-   "last10": "2-8",
-   "streak": "L1",
-   "off_rating": 108.7,
-   "def_rating": 115.7,
-   "net_rating": -7.0,
-   "off_rank": 23,
-   "def_rank": 27,
-   "net_rank": 26
+   "games_back": 10.0,
+   "last10": "3-7",
+   "streak": "W1",
+   "off_rating": 108.9,
+   "def_rating": 115.3,
+   "net_rating": -6.4,
+   "off_rank": 22,
+   "def_rank": 26,
+   "net_rank": 24
   },
   "NYK": {
    "wins": 12,
-   "losses": 8,
+   "losses": 9,
    "conf_rank": 6,
-   "games_back": 3.5,
+   "games_back": 4.5,
    "last10": "6-4",
-   "streak": "L2",
-   "off_rating": 110.8,
-   "def_rating": 106.3,
-   "net_rating": 4.5,
-   "off_rank": 17,
-   "def_rank": 4,
+   "streak": "L3",
+   "off_rating": 111.0,
+   "def_rating": 107.0,
+   "net_rating": 4.0,
+   "off_rank": 16,
+   "def_rank": 6,
    "net_rank": 9
   },
   "OKC": {
-   "wins": 10,
+   "wins": 11,
    "losses": 10,
    "conf_rank": 10,
-   "games_back": 6.5,
-   "last10": "2-8",
-   "streak": "L4",
-   "off_rating": 111.0,
-   "def_rating": 108.9,
-   "net_rating": 2.1,
-   "off_rank": 16,
+   "games_back": 5.5,
+   "last10": "3-7",
+   "streak": "W1",
+   "off_rating": 111.3,
+   "def_rating": 109.0,
+   "net_rating": 2.4,
+   "off_rank": 14,
    "def_rank": 9,
    "net_rank": 11
   },
@@ -3104,139 +3080,139 @@
    "wins": 9,
    "losses": 10,
    "conf_rank": 7,
-   "games_back": 6.0,
+   "games_back": 6.5,
    "last10": "7-3",
    "streak": "W2",
-   "off_rating": 108.7,
+   "off_rating": 108.8,
    "def_rating": 111.5,
    "net_rating": -2.8,
-   "off_rank": 22,
-   "def_rank": 15,
+   "off_rank": 23,
+   "def_rank": 16,
    "net_rank": 20
   },
   "PHI": {
-   "wins": 16,
+   "wins": 17,
    "losses": 5,
    "conf_rank": 1,
    "games_back": 0.0,
-   "last10": "7-3",
-   "streak": "L1",
-   "off_rating": 112.8,
-   "def_rating": 111.5,
-   "net_rating": 1.2,
-   "off_rank": 9,
-   "def_rank": 16,
+   "last10": "8-2",
+   "streak": "W1",
+   "off_rating": 112.5,
+   "def_rating": 111.0,
+   "net_rating": 1.4,
+   "off_rank": 10,
+   "def_rank": 14,
    "net_rank": 13
   },
   "PHX": {
    "wins": 9,
-   "losses": 10,
+   "losses": 11,
    "conf_rank": 11,
    "games_back": 7.0,
-   "last10": "6-4",
-   "streak": "L3",
-   "off_rating": 111.7,
-   "def_rating": 113.4,
-   "net_rating": -1.7,
-   "off_rank": 13,
+   "last10": "5-5",
+   "streak": "L4",
+   "off_rating": 111.0,
+   "def_rating": 113.1,
+   "net_rating": -2.1,
+   "off_rank": 15,
    "def_rank": 21,
    "net_rank": 19
   },
   "POR": {
    "wins": 14,
-   "losses": 6,
+   "losses": 7,
    "conf_rank": 6,
    "games_back": 2.5,
-   "last10": "7-3",
-   "streak": "W4",
-   "off_rating": 113.8,
-   "def_rating": 107.0,
-   "net_rating": 6.8,
-   "off_rank": 8,
+   "last10": "6-4",
+   "streak": "L1",
+   "off_rating": 113.3,
+   "def_rating": 107.2,
+   "net_rating": 6.1,
+   "off_rank": 7,
    "def_rank": 7,
    "net_rank": 6
   },
   "SAC": {
    "wins": 2,
-   "losses": 17,
+   "losses": 18,
    "conf_rank": 15,
    "games_back": 14.0,
    "last10": "1-9",
-   "streak": "L3",
-   "off_rating": 104.5,
-   "def_rating": 117.4,
-   "net_rating": -12.9,
-   "off_rank": 29,
-   "def_rank": 30,
+   "streak": "L4",
+   "off_rating": 104.6,
+   "def_rating": 117.2,
+   "net_rating": -12.7,
+   "off_rank": 30,
+   "def_rank": 28,
    "net_rank": 30
   },
   "SAS": {
    "wins": 17,
-   "losses": 4,
-   "conf_rank": 1,
+   "losses": 5,
+   "conf_rank": 2,
    "games_back": 0.0,
-   "last10": "8-2",
-   "streak": "W2",
-   "off_rating": 115.3,
-   "def_rating": 104.1,
-   "net_rating": 11.2,
+   "last10": "7-3",
+   "streak": "L1",
+   "off_rating": 115.6,
+   "def_rating": 105.3,
+   "net_rating": 10.4,
    "off_rank": 3,
-   "def_rank": 2,
+   "def_rank": 3,
    "net_rank": 1
   },
   "TOR": {
    "wins": 8,
-   "losses": 11,
-   "conf_rank": 9,
-   "games_back": 7.0,
+   "losses": 12,
+   "conf_rank": 10,
+   "games_back": 8.0,
    "last10": "3-7",
-   "streak": "W2",
-   "off_rating": 112.5,
-   "def_rating": 110.7,
-   "net_rating": 1.8,
-   "off_rank": 10,
-   "def_rank": 13,
+   "streak": "L1",
+   "off_rating": 112.6,
+   "def_rating": 111.1,
+   "net_rating": 1.5,
+   "off_rank": 9,
+   "def_rank": 15,
    "net_rank": 12
   },
   "UTA": {
-   "wins": 4,
+   "wins": 5,
    "losses": 17,
    "conf_rank": 14,
-   "games_back": 13.0,
-   "last10": "3-7",
-   "streak": "W1",
+   "games_back": 12.0,
+   "last10": "4-6",
+   "streak": "W2",
    "off_rating": 105.9,
-   "def_rating": 112.8,
-   "net_rating": -7.0,
+   "def_rating": 112.4,
+   "net_rating": -6.4,
    "off_rank": 28,
    "def_rank": 18,
    "net_rank": 25
   },
   "WAS": {
    "wins": 7,
-   "losses": 13,
-   "conf_rank": 11,
-   "games_back": 8.5,
+   "losses": 14,
+   "conf_rank": 12,
+   "games_back": 9.5,
    "last10": "3-7",
-   "streak": "L2",
-   "off_rating": 107.9,
-   "def_rating": 114.4,
-   "net_rating": -6.4,
+   "streak": "L3",
+   "off_rating": 108.2,
+   "def_rating": 114.9,
+   "net_rating": -6.7,
    "off_rank": 25,
-   "def_rank": 23,
-   "net_rank": 23
+   "def_rank": 25,
+   "net_rank": 26
   }
  },
  "injury_report": {
   "available": true,
-  "as_of": "2026-11-30T15:30:20Z",
+  "as_of": "2026-12-02T15:57:28Z",
   "p_dtd": 0.5,
   "unmatched": [
    "Mouhamed Gueye (ATL)",
    "Henri Veesaar (ATL)",
    "Nae'Qwan Tomlin (CLE)",
-   "Dereck Lively II (DAL)",
    "Tarik Biberovic (DAL)",
+   "Dereck Lively II (DAL)",
    "Kristaps Porzingis (GSW)",
    "Moses Moody (GSW)",
    "Jimmy Butler III (GSW)",
@@ -3246,14 +3222,12 @@
    "Richie Saunders (MEM)",
    "Donte DiVincenzo (MIN)",
    "Thomas Sorber (OKC)",
-   "Kevin Porter Jr. (ORL)",
    "Izaiyah Nelson (ORL)",
    "Jonathan Isaac (ORL)",
    "Noah Penda (ORL)",
    "Ariel Hukporti (PHI)",
    "Mark Williams (PHX)",
    "Shaedon Sharpe (POR)",
-   "Maxime Raynaud (SAC)",
    "Ben Simmons (SAC)",
    "Tobias Harris (SAS)",
    "Jayden Quaintance (SAS)",
@@ -3269,8 +3243,8 @@
      "comment": "",
      "return_date": null,
      "p_out": 0.0,
-     "expected_minutes": 34.6,
-     "game_value": 6.27,
+     "expected_minutes": 35.0,
+     "game_value": 6.36,
      "rotation": true
     },
     {
@@ -3280,8 +3254,8 @@
      "comment": "",
      "return_date": null,
      "p_out": 0.0,
-     "expected_minutes": 29.7,
-     "game_value": 0.1,
+     "expected_minutes": 29.8,
+     "game_value": 0.08,
      "rotation": true
     },
     {
@@ -3291,8 +3265,8 @@
      "comment": "",
      "return_date": null,
      "p_out": 0.0,
-     "expected_minutes": 29.4,
-     "game_value": 0.31,
+     "expected_minutes": 29.1,
+     "game_value": 0.36,
      "rotation": true
     },
     {
@@ -3313,8 +3287,8 @@
      "comment": "",
      "return_date": null,
      "p_out": 0.0,
-     "expected_minutes": 25.6,
-     "game_value": 2.23,
+     "expected_minutes": 25.5,
+     "game_value": 2.06,
      "rotation": true
     },
     {
@@ -3324,7 +3298,7 @@
      "comment": "",
      "return_date": null,
      "p_out": 0.0,
-     "expected_minutes": 22.2,
+     "expected_minutes": 21.8,
      "game_value": 0.0,
      "rotation": true
     },
@@ -3335,19 +3309,30 @@
      "comment": "",
      "return_date": null,
      "p_out": 0.0,
-     "expected_minutes": 17.1,
+     "expected_minutes": 17.4,
      "game_value": 0.0,
      "rotation": true
     },
     {
      "player_id": 1629011,
      "name": "Mitchell Robinson",
-     "status": "Out",
-     "comment": "Robinson (illness) has been ruled out for Sunday's game against the Spurs, Zack Cox of the Boston Herald reports.",
-     "return_date": "2026-11-30",
+     "status": "Available",
+     "comment": "",
+     "return_date": null,
      "p_out": 0.0,
-     "expected_minutes": 16.4,
-     "game_value": 0.88,
+     "expected_minutes": 16.5,
+     "game_value": 0.84,
+     "rotation": true
+    },
+    {
+     "player_id": 1642864,
+     "name": "Hugo Gonz\u00e1lez",
+     "status": "Available",
+     "comment": "",
+     "return_date": null,
+     "p_out": 0.0,
+     "expected_minutes": 15.7,
+     "game_value": 0.0,
      "rotation": true
     },
     {
@@ -3362,13 +3347,24 @@
      "rotation": false
     },
     {
-     "player_id": 1642864,
-     "name": "Hugo Gonz\u00e1lez",
+     "player_id": 1630568,
+     "name": "Luka Garza",
      "status": "Available",
      "comment": "",
      "return_date": null,
      "p_out": 0.0,
-     "expected_minutes": 14.6,
+     "expected_minutes": 13.7,
+     "game_value": 0.36,
+     "rotation": false
+    },
+    {
+     "player_id": 1641775,
+     "name": "Jordan Walsh",
+     "status": "Available",
+     "comment": "",
+     "return_date": null,
+     "p_out": 0.0,
+     "expected_minutes": 12.9,
      "game_value": 0.0,
      "rotation": false
     },
@@ -3379,29 +3375,7 @@
      "comment": "",
      "return_date": null,
      "p_out": 0.0,
-     "expected_minutes": 14.0,
-     "game_value": 0.0,
-     "rotation": false
-    },
-    {
-     "player_id": 1630568,
-     "name": "Luka Garza",
-     "status": "Available",
-     "comment": "",
-     "return_date": null,
-     "p_out": 0.0,
-     "expected_minutes": 13.9,
-     "game_value": 0.42,
-     "rotation": false
-    },
-    {
-     "player_id": 1641775,
-     "name": "Jordan Walsh",
-     "status": "Available",
-     "comment": "",
-     "return_date": null,
-     "p_out": 0.0,
-     "expected_minutes": 13.4,
+     "expected_minutes": 12.9,
      "game_value": 0.0,
      "rotation": false
     },
@@ -3412,7 +3386,7 @@
      "comment": "",
      "return_date": null,
      "p_out": 0.0,
-     "expected_minutes": 8.2,
+     "expected_minutes": 8.6,
      "game_value": 0.0,
      "rotation": false
     },
@@ -3450,201 +3424,201 @@
      "rotation": false
     }
    ],
-   "DAL": [
+   "CHA": [
     {
-     "player_id": 1642843,
-     "name": "Cooper Flagg",
+     "player_id": 1629675,
+     "name": "Naz Reid",
      "status": "Available",
      "comment": "",
      "return_date": null,
      "p_out": 0.0,
-     "expected_minutes": 33.3,
-     "game_value": 7.22,
-     "rotation": true
-    },
-    {
-     "player_id": 202681,
-     "name": "Kyrie Irving",
-     "status": "Available",
-     "comment": "",
-     "return_date": null,
-     "p_out": 0.0,
-     "expected_minutes": 32.0,
-     "game_value": 4.64,
-     "rotation": true
-    },
-    {
-     "player_id": 1629023,
-     "name": "P.J. Washington",
-     "status": "Available",
-     "comment": "",
-     "return_date": null,
-     "p_out": 0.0,
-     "expected_minutes": 27.3,
+     "expected_minutes": 34.0,
      "game_value": 0.0,
      "rotation": true
     },
     {
-     "player_id": 1628997,
-     "name": "Caleb Martin",
-     "status": "Day-To-Day",
-     "comment": "Martin (ankle) is doubtful to play in Monday's game against the Celtics.",
-     "return_date": "2026-11-30",
-     "p_out": 0.5,
-     "expected_minutes": 23.9,
-     "game_value": 0.0,
-     "rotation": true
-    },
-    {
-     "player_id": 1630230,
-     "name": "Naji Marshall",
+     "player_id": 1631217,
+     "name": "Moussa Diabat\u00e9",
      "status": "Available",
      "comment": "",
      "return_date": null,
      "p_out": 0.0,
-     "expected_minutes": 23.5,
-     "game_value": 0.64,
+     "expected_minutes": 31.0,
+     "game_value": 1.24,
      "rotation": true
     },
     {
-     "player_id": 1642258,
-     "name": "Zaccharie Risacher",
+     "player_id": 1641706,
+     "name": "Brandon Miller",
      "status": "Available",
      "comment": "",
      "return_date": null,
      "p_out": 0.0,
-     "expected_minutes": 22.4,
-     "game_value": 0.0,
+     "expected_minutes": 29.4,
+     "game_value": 0.82,
      "rotation": true
     },
     {
-     "player_id": 1629655,
-     "name": "Daniel Gafford",
-     "status": "Day-To-Day",
-     "comment": "Gafford (shoulder) is questionable for Monday's game against the Celtics.",
-     "return_date": "2026-11-30",
-     "p_out": 0.5,
-     "expected_minutes": 22.2,
-     "game_value": 2.09,
-     "rotation": true
-    },
-    {
-     "player_id": 1642383,
-     "name": "Walter Clayton Jr.",
+     "player_id": 1642883,
+     "name": "Sion James",
      "status": "Available",
      "comment": "",
      "return_date": null,
      "p_out": 0.0,
-     "expected_minutes": 20.4,
+     "expected_minutes": 27.7,
      "game_value": 0.0,
      "rotation": true
     },
     {
-     "player_id": 1643516,
-     "name": "Morez Johnson Jr.",
+     "player_id": 1628960,
+     "name": "Grayson Allen",
      "status": "Available",
      "comment": "",
      "return_date": null,
      "p_out": 0.0,
-     "expected_minutes": 19.4,
+     "expected_minutes": 26.4,
+     "game_value": 1.27,
+     "rotation": true
+    },
+    {
+     "player_id": 1629632,
+     "name": "Coby White",
+     "status": "Available",
+     "comment": "",
+     "return_date": null,
+     "p_out": 0.0,
+     "expected_minutes": 24.3,
+     "game_value": 3.09,
+     "rotation": true
+    },
+    {
+     "player_id": 1629684,
+     "name": "Grant Williams",
+     "status": "Available",
+     "comment": "",
+     "return_date": null,
+     "p_out": 0.0,
+     "expected_minutes": 21.4,
      "game_value": 0.0,
      "rotation": true
     },
     {
-     "player_id": 1631204,
-     "name": "Marcus Sasser",
+     "player_id": 1626220,
+     "name": "Royce O'Neale",
      "status": "Available",
      "comment": "",
      "return_date": null,
      "p_out": 0.0,
-     "expected_minutes": 12.8,
+     "expected_minutes": 20.6,
      "game_value": 0.0,
-     "rotation": false
+     "rotation": true
     },
     {
-     "player_id": 1630583,
-     "name": "Santi Aldama",
+     "player_id": 1643515,
+     "name": "Christian Anderson",
+     "status": "Available",
+     "comment": "",
+     "return_date": null,
+     "p_out": 0.0,
+     "expected_minutes": 20.5,
+     "game_value": 0.46,
+     "rotation": true
+    },
+    {
+     "player_id": 1641750,
+     "name": "Ryan Kalkbrenner",
+     "status": "Available",
+     "comment": "",
+     "return_date": null,
+     "p_out": 0.0,
+     "expected_minutes": 19.3,
+     "game_value": 0.69,
+     "rotation": true
+    },
+    {
+     "player_id": 1642275,
+     "name": "Tidjane Sala\u00fcn",
      "status": "Available",
      "comment": "",
      "return_date": null,
      "p_out": 0.0,
      "expected_minutes": 12.6,
-     "game_value": 0.51,
-     "rotation": false
-    },
-    {
-     "player_id": 1631108,
-     "name": "Max Christie",
-     "status": "Available",
-     "comment": "",
-     "return_date": null,
-     "p_out": 0.0,
-     "expected_minutes": 11.8,
      "game_value": 0.0,
      "rotation": false
     },
     {
-     "player_id": 1641724,
-     "name": "Jett Howard",
+     "player_id": 1643419,
+     "name": "Hannes Steinbach",
      "status": "Available",
      "comment": "",
      "return_date": null,
      "p_out": 0.0,
-     "expected_minutes": 5.5,
+     "expected_minutes": 11.5,
+     "game_value": 0.43,
+     "rotation": false
+    },
+    {
+     "player_id": 1642862,
+     "name": "Liam McNeeley",
+     "status": "Available",
+     "comment": "",
+     "return_date": null,
+     "p_out": 0.0,
+     "expected_minutes": 8.0,
      "game_value": 0.0,
      "rotation": false
     },
     {
-     "player_id": 1643588,
-     "name": "Tobi Lawal",
+     "player_id": 203471,
+     "name": "Dennis Schroder",
      "status": "Out",
-     "comment": "Lawal (groin) has been ruled out for Monday's game against the Celtics.",
-     "return_date": "2026-12-02",
-     "p_out": 1.0,
-     "expected_minutes": 4.6,
-     "game_value": 0.02,
-     "rotation": false
-    },
-    {
-     "player_id": 1630619,
-     "name": "Moussa Cisse",
-     "status": "Available",
-     "comment": "",
-     "return_date": null,
-     "p_out": 0.0,
-     "expected_minutes": 3.7,
-     "game_value": 0.06,
-     "rotation": false
-    },
-    {
-     "player_id": 1641726,
-     "name": "Dereck Lively II",
-     "status": "Out",
-     "comment": "Lively (foot) has been ruled out for Monday's game against Boston.",
-     "return_date": "2026-12-02",
+     "comment": "Schroder (hamstring) is out for Wednesday's game the Bulls.",
+     "return_date": "2026-12-12",
      "p_out": 1.0,
      "expected_minutes": 0.0,
      "game_value": 0.0,
      "rotation": false
     },
     {
-     "player_id": 1643547,
-     "name": "Sergio de Larrea",
+     "player_id": 1642851,
+     "name": "Kon Knueppel",
      "status": "Out",
-     "comment": "De Larrea (knee) is out for Friday's game against the Suns.",
-     "return_date": "2026-12-14",
+     "comment": "Knueppel (hamstring) was diagnosed with a left hamstring strain Sunday and will be re-evaluated in four weeks.",
+     "return_date": "2026-12-12",
      "p_out": 1.0,
      "expected_minutes": 0.0,
      "game_value": 0.0,
      "rotation": false
     },
     {
-     "player_id": 1641844,
-     "name": "Tarik Biberovic",
-     "status": "Out",
-     "comment": "Biberovic (heel) is out for Friday's game against the Suns.",
-     "return_date": "2026-12-04",
-     "p_out": 1.0,
+     "player_id": 1643573,
+     "name": "Kylan Boswell",
+     "status": "Available",
+     "comment": "",
+     "return_date": null,
+     "p_out": 0.0,
+     "expected_minutes": 0.0,
+     "game_value": 0.0,
+     "rotation": false
+    },
+    {
+     "player_id": 1642369,
+     "name": "Michael Ajayi",
+     "status": "Available",
+     "comment": "",
+     "return_date": null,
+     "p_out": 0.0,
+     "expected_minutes": 0.0,
+     "game_value": 0.0,
+     "rotation": false
+    },
+    {
+     "player_id": 1641790,
+     "name": "PJ Hall",
+     "status": "Available",
+     "comment": "",
+     "return_date": null,
+     "p_out": 0.0,
      "expected_minutes": 0.0,
      "game_value": 0.0,
      "rotation": false
