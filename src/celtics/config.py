@@ -46,6 +46,13 @@ AVAIL_ADOPT_MARGIN = 0.001
 REST_CAP = 4
 DEFAULT_REST = 2
 
+PROPS_FIRST_SEASON = 2016  # first season with player-prop rows (earlier seasons only warm up features)
+PROPS_RATE_PRIOR_MINUTES = 200.0  # per-minute rates shrink toward last season's rate with this weight
+PROPS_H2H_SEASONS = 3  # history vs the opponent: this season and the two before
+PROPS_DEFAULT_H2H_SHRINK = 300.0  # minutes; overridden by the props backtest
+PROPS_H2H_SHRINK_GRID = [100.0, 300.0, 1000.0]
+PROPS_WOWY_MIN_GAMES = 5  # with/without needs this many games each way
+
 
 @dataclass(frozen=True)
 class Paths:
