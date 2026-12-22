@@ -1,0 +1,58 @@
+{
+ "events": [
+  {
+   "id": "401910169",
+   "date": "2026-12-23T00:00Z",
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "displayName": "Washington Wizards"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "displayName": "Toronto Raptors"
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "state": "pre"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401910171",
+   "date": "2026-12-23T03:00Z",
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "displayName": "Golden State Warriors"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "displayName": "Dallas Mavericks"
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "state": "in"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

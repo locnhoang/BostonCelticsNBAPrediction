@@ -64,6 +64,10 @@ class Paths:
         return self.root / "data" / "injuries"
 
     @property
+    def props_dir(self) -> Path:
+        return self.root / "data" / "props"
+
+    @property
     def site_data(self) -> Path:
         return self.root / "site" / "data"
 
