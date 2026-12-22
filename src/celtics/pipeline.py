@@ -362,9 +362,11 @@ def run_update(
             team, feats, model, result, inputs, season, pregame_log, report, generated_at,
             model_version, baselines,
         )  # fmt: skip
-        history = read_json(data / "history" / f"{team}.json", None)
-        if history is None:  # first launch: Boston's history moves from the retired history.json
-            history = read_json(data / "history.json", []) if team == TEAM else []
+        history = read_json(data / "history" / f"{team}.json", [])
+        if team == TEAM:  # Boston's history also carries the retired history.json; the newer file wins per date
+            merged = {h["date"]: h for h in read_json(data / "history.json", [])}
+            merged.update({h["date"]: h for h in history})
+            history = [merged[d] for d in sorted(merged)]
         histories[team] = upsert_history(history, history_entry(today, team_files[team]["team_summary"]))
 
     _validate("slate.json", lambda: Slate.model_validate(slate))
@@ -376,9 +378,9 @@ def run_update(
 
     for team in TEAM_INDEX:
         write_json_atomic(data / "teams" / f"{team}.json", team_files[team], compact=True)
-        write_json_atomic(data / "history" / f"{team}.json", histories[team])
+        write_json_atomic(data / "history" / f"{team}.json", histories[team], compact=True)
     write_json_atomic(data / "slate.json", slate, compact=True)
-    write_json_atomic(data / "pregame_log.json", pregame_log)
+    write_json_atomic(data / "pregame_log.json", pregame_log, compact=True)
     if players is not None:
         write_json_atomic(data / "dtd_log.json", dtd_log)
     write_json_atomic(data / "league.json", league, compact=True)

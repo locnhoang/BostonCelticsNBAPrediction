@@ -122,6 +122,10 @@ function renderHeader(pred) {
   document.getElementById("hdr-title").textContent = `${cityName(team)} ${teamName(team)} ${pred.season}`;
   document.getElementById("hdr-follow").replaceWith(followButton(team));
   const c = pred.team_context[team];
+  if (!c) {
+    document.getElementById("hdr-meta").textContent = "";
+    return;
+  }
   const started = c.wins + c.losses > 0;
   document.getElementById("hdr-meta").textContent = started
     ? `${c.wins}-${c.losses} · ${ord(c.conf_rank)} in the ${CONFERENCE_OF[team]}`
@@ -145,7 +149,7 @@ function renderNextGame(pred, t) {
       { class: "side" },
       teamMark(abbr, 56),
       el("div", { class: "side-name" }, teamName(abbr)),
-      el("div", { class: "side-rec" }, `${ctx[abbr].wins}-${ctx[abbr].losses}`),
+      el("div", { class: "side-rec" }, ctx[abbr] ? `${ctx[abbr].wins}-${ctx[abbr].losses}` : ""),
     );
   const [away, home] = g.home ? [g.opponent, team] : [team, g.opponent];
   const when = new Date(`${g.date}T12:00:00Z`).toLocaleDateString(undefined, {
@@ -164,9 +168,11 @@ function renderNextGame(pred, t) {
     el(
       "p",
       { class: "muted next-opp" },
-      opp.wins + opp.losses === 0
-        ? `${teamName(g.opponent)}: ${opp.wins}-${opp.losses}`
-        : `${teamName(g.opponent)}: ${opp.wins}-${opp.losses}, net rating ${ord(opp.net_rank)} of 30, last 10 ${opp.last10}`,
+      !opp
+        ? teamName(g.opponent)
+        : opp.wins + opp.losses === 0
+          ? `${teamName(g.opponent)}: ${opp.wins}-${opp.losses}`
+          : `${teamName(g.opponent)}: ${opp.wins}-${opp.losses}, net rating ${ord(opp.net_rank)} of 30, last 10 ${opp.last10}`,
     ),
   );
   // Drivers are stored from this team's side; the chart names the city, as in "Boston's projected margin".
@@ -332,6 +338,10 @@ function rankStrip(rank, label) {
 function renderContext(pred) {
   const team = pred.team_summary.team;
   const c = pred.team_context[team];
+  if (!c) {
+    document.getElementById("context").replaceChildren(el("p", { class: "muted" }, "League standings are unavailable right now."));
+    return;
+  }
   const started = c.wins + c.losses > 0;
   const games = (n) => `${n} ${n === 1 ? "game" : "games"}`;
   const gb = !started

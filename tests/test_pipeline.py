@@ -550,3 +550,19 @@ def test_raw_feed_write_failure_keeps_the_parsed_feed(repo_players, opp_p, monke
     pred = run_update(repo_players, TODAY, offline=True, n_sims=50)
     assert pred["injury_report"]["available"] is True
     assert pred["injury_report"]["teams"][opp_p]
+
+
+def test_legacy_history_merges_with_existing_boston_history(repo):
+    def entry(d):
+        return {
+            "date": d, "record": "1-1", "projected_wins_median": 45.0, "p10": 38.0,
+            "p90": 52.0, "playoff_prob": 0.7, "top6_prob": 0.5, "seed1_prob": 0.1,
+        }  # fmt: skip
+
+    (repo.site_data / "history").mkdir(parents=True)
+    (repo.site_data / "history" / "BOS.json").write_text(json.dumps([entry("2024-11-10")]))
+    (repo.site_data / "history.json").write_text(json.dumps([entry("2024-11-05")]))
+    run_update(repo, TODAY, offline=True, n_sims=50)
+    dates = [h["date"] for h in _read(repo.site_data / "history" / "BOS.json")]
+    assert dates == ["2024-11-05", "2024-11-10", TODAY.isoformat()]
+    assert not (repo.site_data / "history.json").exists()
