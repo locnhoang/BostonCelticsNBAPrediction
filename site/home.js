@@ -4,13 +4,32 @@
 // Loaded after app.js as a plain script, so it registers its views before main() runs.
 
 const SLATE_PATH = "data/slate.json";
-const DAY_NAMES = ["Yesterday", "Today", "Tomorrow"];
+const RELATIVE_DAY = { "-1": "Yesterday", 0: "Today", 1: "Tomorrow" };
 
-// Which day the strip shows; today until the visitor picks another. Kept while the page is open.
-let selectedDay = 1;
+// The date the strip shows; the slate's today until the visitor picks another. Kept while the page is open.
+let selectedDate = null;
 
 const dayLabel = (iso) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+
+// The slate's "today": the Eastern date of the run that wrote it, as the pipeline counts days.
+// If that date is not in the window (e.g. a run for another --date), the middle day stands in.
+function slateToday(slate) {
+  const dates = slate.days.map((d) => d.date);
+  const run = new Date(slate.generated_at);
+  const eastern = Number.isNaN(run.getTime())
+    ? null
+    : run.toLocaleDateString("en-CA", { timeZone: "America/New_York" }); // en-CA formats as YYYY-MM-DD
+  if (eastern && dates.includes(eastern)) return eastern;
+  return dates[Math.floor((dates.length - 1) / 2)] ?? null;
+}
+
+// "Yesterday", "Today" or "Tomorrow" relative to the slate's today, else null.
+function relativeDay(iso, today) {
+  if (!today) return null;
+  const diff = Math.round((Date.parse(`${iso}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 86400000);
+  return RELATIVE_DAY[diff] ?? null;
+}
 
 const teamLink = (abbr, ...children) => el("a", { class: "team-link", href: `#/team/${abbr}` }, ...children);
 
@@ -20,6 +39,9 @@ function pickProb(g) {
   if (pHome == null || !g.pick) return null;
   return g.pick === g.home ? pHome : 1 - pHome;
 }
+
+// A final shows its pick only with a logged pre-game probability and a result.
+const hasGradedPick = (g) => g.correct != null && pickProb(g) != null;
 
 const resultMark = (ok) =>
   el("b", { class: ok ? "ok" : "no", title: ok ? "Pick was right" : "Pick was wrong" }, ok ? "✓" : "✗");
@@ -66,7 +88,7 @@ function gameCard(g, mine) {
   if (!g.completed) {
     footer = ["Model pick: ", el("b", {}, teamName(g.pick))];
     spoken = `${matchup}. Model pick: ${teamName(g.pick)}`;
-  } else if (g.pick && g.correct != null) {
+  } else if (hasGradedPick(g)) {
     const p = pct(pickProb(g));
     footer = [`Final · Model picked ${teamName(g.pick)} (${p}) `, resultMark(g.correct)];
     spoken = `${matchup}. Final · Model picked ${teamName(g.pick)} (${p}), ${g.correct ? "right" : "wrong"}`;
@@ -91,16 +113,37 @@ function gameCard(g, mine) {
   return el("li", { class: "gcard" }, ...parts);
 }
 
+function daySection(title, games, mine) {
+  const head = el("h2", { class: "slate-head" }, title);
+  if (!games.length) return [head, el("p", { class: "muted" }, "No games")];
+  return [head, el("ul", { class: "slate-grid" }, ...games.map((g) => gameCard(g, mine)))];
+}
+
+// The selected day's cards. With today selected, yesterday's finals follow (as in the mockup).
 function renderSlateDay(slate, box) {
-  const day = slate.days[selectedDay];
-  const n = day?.games.length ?? 0;
-  const head = el("h2", { class: "slate-head" }, `${DAY_NAMES[selectedDay]} · ${n} ${n === 1 ? "game" : "games"}`);
-  if (!n) {
-    box.replaceChildren(head, el("p", { class: "muted" }, "No games"));
+  const today = slateToday(slate);
+  const day = slate.days.find((d) => d.date === selectedDate);
+  const mine = followed();
+  if (!day) {
+    box.replaceChildren(el("p", { class: "muted" }, "No games"));
     return;
   }
-  const mine = followed();
-  box.replaceChildren(head, el("ul", { class: "slate-grid" }, ...day.games.map((g) => gameCard(g, mine))));
+  const n = day.games.length;
+  const name = relativeDay(day.date, today) ?? dayLabel(day.date);
+  const parts = daySection(`${name} · ${n} ${n === 1 ? "game" : "games"}`, day.games, mine);
+  if (day.date === today) {
+    const yesterday = slate.days.find((d) => relativeDay(d.date, today) === "Yesterday");
+    if (yesterday?.games.length) parts.push(...daySection("Yesterday · Final", yesterday.games, mine));
+  }
+  box.replaceChildren(...parts);
+}
+
+function dayButton(day, today) {
+  const rel = relativeDay(day.date, today);
+  const label = rel
+    ? [el("span", {}, rel), el("span", { class: "day-date" }, ` · ${dayLabel(day.date)}`)]
+    : [dayLabel(day.date)];
+  return el("button", { class: "day-btn", type: "button", "aria-pressed": String(day.date === selectedDate) }, ...label);
 }
 
 async function renderHome() {
@@ -113,22 +156,23 @@ async function renderHome() {
     view.replaceChildren(el("p", { class: "muted" }, "Today's games could not be loaded."));
     return;
   }
-  const dayBox = el("div", { class: "slate-day" });
-  const buttons = slate.days.map((day, i) => {
-    const b = el("button", { class: "day-btn", type: "button", "aria-pressed": String(i === selectedDay) }, dayLabel(day.date));
+  const today = slateToday(slate);
+  if (!slate.days.some((d) => d.date === selectedDate)) selectedDate = today;
+  const dayBox = el("div", { class: "slate-day", id: "slate-day" });
+  const buttons = slate.days.map((day) => {
+    const b = dayButton(day, today);
     b.addEventListener("click", () => {
-      selectedDay = i;
-      buttons.forEach((other, j) => other.setAttribute("aria-pressed", String(j === i)));
+      selectedDate = day.date;
+      buttons.forEach((other, j) => other.setAttribute("aria-pressed", String(slate.days[j].date === day.date)));
       guarded("games", "slate-day", () => renderSlateDay(slate, dayBox));
     });
     return b;
   });
-  dayBox.id = "slate-day";
   view.replaceChildren(
     el(
       "div",
       { class: "slate-bar" },
-      el("div", { class: "day-strip", role: "group", "aria-label": "Day" }, ...buttons),
+      buttons.length ? el("div", { class: "day-strip", role: "group", "aria-label": "Day" }, ...buttons) : "",
       slate.record ? pickRecordBanner(slate.record) : "",
     ),
     dayBox,
@@ -168,7 +212,7 @@ function renderGameBody(g, slate, t, view) {
   );
 
   if (final) {
-    const line = g.pick && g.correct != null
+    const line = hasGradedPick(g)
       ? el("p", { class: "next-opp" }, `Model picked ${teamName(g.pick)} (${pct(pickProb(g))}) before tip-off `, resultMark(g.correct))
       : el("p", { class: "muted next-opp" }, "No pre-game pick was logged for this game.");
     card.append(line);
@@ -192,12 +236,12 @@ function renderGameBody(g, slate, t, view) {
   card.append(drivers, injuries);
   guarded("drivers", "game-drivers", () => renderDrivers(g, t, home, drivers));
   guarded("injury report", "game-injuries", () => {
-    const inj = g.injuries ?? { home: [], away: [] };
-    // The slate carries no report timestamp; the report is fetched during the update, so its time stands in.
+    const inj = g.injuries ?? {};
+    const rep = slate.injury_report ?? { available: false, as_of: null };
     injuries.replaceChildren(
       el("h3", {}, "Injury report"),
-      el("div", { class: "inj-cols" }, rosterColumn(g.away, inj.away), rosterColumn(g.home, inj.home)),
-      el("p", { class: "muted" }, injurySource(true, slate.generated_at)),
+      el("div", { class: "inj-cols" }, rosterColumn(g.away, inj.away ?? []), rosterColumn(g.home, inj.home ?? [])),
+      el("p", { class: "muted" }, injurySource(rep.available, rep.as_of)),
     );
   });
 }

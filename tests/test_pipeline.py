@@ -430,7 +430,9 @@ def test_feed_unavailable_publishes_without_adjustment(repo_players, monkeypatch
     row = _next_row(pred)
     assert row["win_prob"] == row["win_prob_healthy"]
     assert [d["label"] for d in row["drivers"]][-1] == "Injuries & availability"
-    upcoming = [g for d in _read(repo_players.site_data / "slate.json")["days"] for g in d["games"] if not g["completed"]]
+    slate = _read(repo_players.site_data / "slate.json")
+    assert slate["injury_report"] == {"available": False, "as_of": None}
+    upcoming = [g for d in slate["days"] for g in d["games"] if not g["completed"]]
     assert upcoming
     for g in upcoming:
         assert g["injuries"] == {"home": [], "away": []}
@@ -443,6 +445,8 @@ def test_run_update_with_feed_applies_live_avail(repo_players, opp_p, monkeypatc
     pred = run_update(repo_players, TODAY, offline=True, n_sims=50)
     row = _next_row(pred)
     assert row["win_prob"] != row["win_prob_healthy"]
+    slate = _read(repo_players.site_data / "slate.json")
+    assert slate["injury_report"] == {"available": True, "as_of": "2024-11-20T12:00:00Z"}
 
 
 def test_run_update_rejects_invalid_dtd_log(repo_players):

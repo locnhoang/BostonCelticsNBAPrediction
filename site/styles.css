@@ -268,6 +268,7 @@ footer a { color: var(--text-secondary); }
 .day-btn:hover { color: var(--text); }
 .day-btn[aria-pressed="true"] { background: var(--text); color: var(--page); font-weight: 600; }
 .day-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 559px) { .day-date { display: none; } }
 .slate-banner { margin: 0; padding: var(--s2) var(--s4); font-size: 13px; color: var(--text-secondary); }
 .slate-banner b { color: var(--text); }
 .slate-head { margin: var(--s4) 0 6px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
@@ -291,8 +292,8 @@ footer a { color: var(--text-secondary); }
 .team-link { position: relative; z-index: 1; color: inherit; text-decoration: none; }
 .team-link:hover { text-decoration: underline; }
 .team-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.ok { color: var(--good); }
-.no { color: var(--bad); }
+.ok, .gft .ok { color: var(--good); }
+.no, .gft .no { color: var(--bad); }
 
 /* game detail */
 .back { margin: 0 0 var(--s2); font-size: 14px; }

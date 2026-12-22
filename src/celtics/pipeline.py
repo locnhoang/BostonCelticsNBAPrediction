@@ -342,6 +342,7 @@ def run_update(
         "model_version": model_version,
         "days": days,
         "record": _slate_record(days[0]["games"], games, season, pregame_log),
+        "injury_report": {"available": feed is not None, "as_of": as_of},
     }
     league = league_file(
         context, generated_at, model_version, _completed_games(games, season), season_label(season)

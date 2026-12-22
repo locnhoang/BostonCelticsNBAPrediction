@@ -130,6 +130,7 @@ def test_slate_has_three_days_and_empty_day(season_feats_model):
                 "yesterday": {"correct": 0, "wrong": 0},
                 "total": {"correct": 0, "wrong": 0},
             },
+            "injury_report": {"available": False, "as_of": None},
         }
     )
 

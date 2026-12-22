@@ -238,11 +238,19 @@ class SlateRecord(BaseModel):
     total: RecordCount
 
 
+class SlateInjuryReport(BaseModel):
+    """Whether the ESPN injury feed was usable for this run, and its timestamp."""
+
+    available: bool
+    as_of: str | None
+
+
 class Slate(BaseModel):
     generated_at: str
     model_version: str
     days: list[SlateDay]
     record: SlateRecord
+    injury_report: SlateInjuryReport
 
 
 class DtdCase(BaseModel):
