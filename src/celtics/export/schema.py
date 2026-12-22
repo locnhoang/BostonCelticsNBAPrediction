@@ -73,6 +73,7 @@ class GameRow(BaseModel):
     pred_margin: float | None
     result: str | None
     pregame_win_prob: Prob | None
+    correct: bool | None = None
     drivers: list[Driver] | None
     win_prob_healthy: Prob | None = None
 
@@ -87,22 +88,10 @@ class ConferenceRow(BaseModel):
     p_seed1: Prob
 
 
-class LiveMetrics(BaseModel):
-    n: int
-    log_loss: float
-    brier: float
-    accuracy: Prob
-
-
 class ModelRecord(BaseModel):
     since: str
     correct: int = Field(ge=0)
     wrong: int = Field(ge=0)
-
-
-class Metrics(BaseModel):
-    live: LiveMetrics | None
-    record: ModelRecord | None = None
 
 
 class InjuryPlayer(BaseModel):
@@ -125,7 +114,9 @@ class InjuryReport(BaseModel):
     teams: dict[str, list[InjuryPlayer]]
 
 
-class Predictions(BaseModel):
+class _TeamPage(BaseModel):
+    """Fields and checks of a team's page file."""
+
     generated_at: str
     model_version: str
     season: str
@@ -133,8 +124,6 @@ class Predictions(BaseModel):
     games: list[GameRow]
     seed_probabilities: dict[str, Prob]
     conference_table: list[ConferenceRow]
-    metrics: Metrics
-    team_context: dict[str, TeamContext]
     injury_report: InjuryReport
 
     @model_validator(mode="after")
@@ -142,6 +131,26 @@ class Predictions(BaseModel):
         if list(self.seed_probabilities) != [str(k) for k in range(1, 16)]:
             raise ValueError("seed_probabilities must have keys '1'..'15'")
         _sums_to_one(self.seed_probabilities.values(), "seed_probabilities")
+        return self
+
+
+class TeamMetrics(BaseModel):
+    record: ModelRecord
+
+
+class TeamFile(_TeamPage):
+    metrics: TeamMetrics
+
+
+class League(BaseModel):
+    generated_at: str
+    model_version: str
+    season: str
+    completed_games: int = Field(ge=0)
+    team_context: dict[str, TeamContext]
+
+    @model_validator(mode="after")
+    def _thirty_teams(self):
         if len(self.team_context) != 30:
             raise ValueError(f"team_context has {len(self.team_context)} teams, expected 30")
         return self
@@ -185,12 +194,63 @@ class BacktestReport(BaseModel):
 
 
 class PregameEntry(BaseModel):
-    win_prob: Prob | None
+    home_win_prob: Prob | None
     pred_margin: float | None
     logged_at: str
 
 
 PregameLog = TypeAdapter(dict[str, PregameEntry])
+
+
+class SlateGame(BaseModel):
+    game_id: str
+    date: str
+    home: str
+    away: str
+    home_record: str
+    away_record: str
+    completed: bool
+    home_win_prob: Prob | None
+    home_win_prob_healthy: Prob | None
+    pred_margin: float | None
+    pick: str | None
+    home_pts: int | None
+    away_pts: int | None
+    pregame_home_win_prob: Prob | None
+    correct: bool | None
+    drivers: list[Driver] | None
+    injuries: dict[str, list[InjuryPlayer]] | None
+
+
+class SlateDay(BaseModel):
+    date: str
+    games: list[SlateGame]
+
+
+class RecordCount(BaseModel):
+    correct: int = Field(ge=0)
+    wrong: int = Field(ge=0)
+
+
+class SlateRecord(BaseModel):
+    since: str
+    yesterday: RecordCount
+    total: RecordCount
+
+
+class SlateInjuryReport(BaseModel):
+    """Whether the ESPN injury feed was usable for this run, and its timestamp."""
+
+    available: bool
+    as_of: str | None
+
+
+class Slate(BaseModel):
+    generated_at: str
+    model_version: str
+    days: list[SlateDay]
+    record: SlateRecord
+    injury_report: SlateInjuryReport
 
 
 class DtdCase(BaseModel):

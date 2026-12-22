@@ -1,6 +1,6 @@
-# Boston Celtics 2026-27 Prediction Model
+# NBA Predictor: 2026-27 Prediction Model
 
-Daily-updated projections for the Boston Celtics: win probability for every remaining game, the distribution of final wins, seed probabilities, and playoff / play-in odds.
+Daily-updated projections for all 30 NBA teams: win probability for every game on the day's slate, a league-wide standings and playoff outlook, and a page for each team with its remaining schedule, the distribution of final wins, seed probabilities, and playoff / play-in odds. Boston is the default team, and you can follow any others.
 
 **Live site:** https://locnhoang.github.io/BostonCelticsNBAPrediction/
 
@@ -10,9 +10,16 @@ Daily-updated projections for the Boston Celtics: win probability for every rema
 2. **Features** (all point-in-time, so there's no leakage): margin-of-victory Elo, recency-weighted net rating per 100 possessions with a preseason prior, home court, rest days, back-to-backs, three-in-four.
 3. **Model:** ridge regression predicts the point margin; win probability = Φ(margin / σ). It's compared against Elo-only, home-court-only, and gradient boosting (scikit-learn) in a walk-forward backtest (2018-19 → 2025-26).
 4. **Simulation:** 10,000 runs of the full league's remaining schedule, with correlated team-strength uncertainty (tuned so 80% intervals cover about 80% of outcomes), simplified tiebreakers, and the play-in.
-5. **Site:** static HTML/JS on GitHub Pages reading JSON written by the pipeline. It leads with the next game, including a breakdown of what drives the prediction (season strength, recent form, home court, rest, injuries & availability), then shows the season outlook, team context (standings, last 10, offensive/defensive rank), schedule, and the model's track record. Team logos live in `site/logos/` (user-supplied artwork, resized to 128px; `scripts/fetch_logos.py` is the original ESPN fetch and would overwrite them).
-6. **Injuries:** the backtest derives each player's absences from box scores (who played in each game); live predictions use the ESPN injury feed instead. A Day-To-Day player's chance of missing the game is learned over time from logged outcomes (starts at 0.5). Each team's availability is the value of missing rotation players relative to its recent baseline, fed to the ridge model as `ridge_avail`. In the walk-forward backtest `ridge_avail` scored log loss 0.6140 vs 0.6193 for ridge, a 0.0053 gain that clears the 0.001 margin, so `ridge_avail` is live. The site shows only the Celtics' and the next opponent's injured players, Out first and then Day-To-Day.
-7. **Pick record:** each run logs the model's win probability for upcoming Celtics games, and the last value before tip-off is kept. From 2026-11-18 on (`TRACK_PICKS_FROM` in `config.py`), each finished game is graded: the pick is correct if the side the model favored won. The site shows the running record (for example 5-2) in the Model report card at the top of the page; the past-season backtest has its own section further down.
+5. **Site:** static HTML/JS on GitHub Pages (hash-routed, no build step) reading JSON written by the pipeline. The home page shows the day's slate with each game's win probability, the league-wide pick record, and the standings and playoff outlook. Each team has its own page (`#/team/BOS`) with its next game and a breakdown of what drives the prediction (season strength, recent form, home court, rest, injuries & availability), season outlook, team context, schedule, and track record. Game pages (`#/game/<id>`) show one matchup in detail. Followed teams and the light/dark theme are kept in the browser's `localStorage`. Team logos live in `site/logos/` (user-supplied artwork, resized to 128px; `scripts/fetch_logos.py` is the original ESPN fetch and would overwrite them). Data files under `site/data/`:
+   - `slate.json`: the day's games, with drivers for incomplete games
+   - `league.json`: league-wide standings, outlook and pick record
+   - `teams/{ABBR}.json`: one file per team (30)
+   - `history/{ABBR}.json`: each team's projected wins over time (30)
+   - `pregame_log.json`: the logged pregame win probabilities, for every team
+   - `dtd_log.json`: Day-To-Day outcomes used to learn miss probabilities
+   - `backtest.json`: walk-forward backtest results
+6. **Injuries:** the backtest derives each player's absences from box scores (who played in each game); live predictions use the ESPN injury feed instead. A Day-To-Day player's chance of missing the game is learned over time from logged outcomes (starts at 0.5). Each team's availability is the value of missing rotation players relative to its recent baseline, fed to the ridge model as `ridge_avail`. In the walk-forward backtest `ridge_avail` scored log loss 0.6140 vs 0.6193 for ridge, a 0.0053 gain that clears the 0.001 margin, so `ridge_avail` is live. The site shows each team's injured players for its next game and for the slate, Out first and then Day-To-Day.
+7. **Pick record:** each run logs the model's win probability for upcoming games for every team, and the last value before tip-off is kept. The pick is the home team if its pregame win probability is at least 0.5, otherwise the away team, and it is correct if that side won. Records start when they were really logged, with no back-fill. The league-wide record and the 29 non-Boston team records count from 2026-12-22 (`LEAGUE_TRACK_FROM` in `config.py`). Boston's record counts from 2026-11-18 (`TRACK_PICKS_FROM`). The site shows the running record (for example 5-2) in the model report card; the past-season backtest has its own section further down.
 
 ## Backtest results
 

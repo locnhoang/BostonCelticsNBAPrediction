@@ -13,9 +13,25 @@ const TEAMS = {
 };
 const teamName = (abbr) => TEAMS[abbr]?.[0] ?? abbr;
 
+// The place name each team goes by ("Boston" in "Boston Celtics").
+const CITY = {
+  ATL: "Atlanta", BKN: "Brooklyn", BOS: "Boston", CHA: "Charlotte", CHI: "Chicago", CLE: "Cleveland", DAL: "Dallas",
+  DEN: "Denver", DET: "Detroit", GSW: "Golden State", HOU: "Houston", IND: "Indiana", LAC: "LA", LAL: "Los Angeles",
+  MEM: "Memphis", MIA: "Miami", MIL: "Milwaukee", MIN: "Minnesota", NOP: "New Orleans", NYK: "New York",
+  OKC: "Oklahoma City", ORL: "Orlando", PHI: "Philadelphia", PHX: "Phoenix", POR: "Portland", SAC: "Sacramento",
+  SAS: "San Antonio", TOR: "Toronto", UTA: "Utah", WAS: "Washington",
+};
+const cityName = (abbr) => CITY[abbr] ?? abbr;
+
+const EAST = ["ATL", "BKN", "BOS", "CHA", "CHI", "CLE", "DET", "IND", "MIA", "MIL", "NYK", "ORL", "PHI", "TOR", "WAS"];
+const CONFERENCE_OF = Object.fromEntries(Object.keys(TEAMS).map((abbr) => [abbr, EAST.includes(abbr) ? "East" : "West"]));
+const CONFERENCE_LONG = { East: "Eastern", West: "Western" };
+
 const pct = (p) => (p == null ? "—" : `${Math.round(p * 100)}%`);
 const pct1 = (p) => `${(p * 100).toFixed(1)}%`;
 const signed = (m) => (m > 0 ? `+${m.toFixed(1)}` : m.toFixed(1));
+// "Cavaliers'" but "Boston's".
+const possessive = (name) => (name.endsWith("s") ? `${name}'` : `${name}'s`);
 const ord = (n) => {
   const s = ["th", "st", "nd", "rd"];
   const v = n % 100;
@@ -84,17 +100,36 @@ function plotStyle(t) {
 
 const nextGame = (pred) => pred.games.find((g) => !g.completed) ?? null;
 
+function followButton(team) {
+  const btn = el("button", { id: "hdr-follow", class: "follow", type: "button" });
+  const paint = () => {
+    const on = followed().includes(team);
+    btn.textContent = on ? "★ Following" : "☆ Follow";
+    btn.setAttribute("aria-pressed", String(on));
+  };
+  btn.addEventListener("click", () => {
+    const mine = followed();
+    setFollowed(mine.includes(team) ? mine.filter((a) => a !== team) : [...mine, team]);
+    paint();
+  });
+  paint();
+  return btn;
+}
+
 function renderHeader(pred) {
   const team = pred.team_summary.team;
-  const c = pred.team_context[team];
   document.getElementById("hdr-logo").replaceChildren(teamMark(team, 64));
-  document.getElementById("hdr-title").textContent = `Boston ${teamName(team)} ${pred.season}`;
+  document.getElementById("hdr-title").textContent = `${cityName(team)} ${teamName(team)} ${pred.season}`;
+  document.getElementById("hdr-follow").replaceWith(followButton(team));
+  const c = pred.team_context[team];
+  if (!c) {
+    document.getElementById("hdr-meta").textContent = "";
+    return;
+  }
   const started = c.wins + c.losses > 0;
   document.getElementById("hdr-meta").textContent = started
-    ? `${c.wins}-${c.losses} · ${ord(c.conf_rank)} in the East`
+    ? `${c.wins}-${c.losses} · ${ord(c.conf_rank)} in the ${CONFERENCE_OF[team]}`
     : `${c.wins}-${c.losses}`;
-  updatedBase = `Updated ${new Date(pred.generated_at).toLocaleString()} · model ${pred.model_version}`;
-  document.getElementById("updated").textContent = updatedBase;
 }
 
 function renderNextGame(pred, t) {
@@ -103,7 +138,8 @@ function renderNextGame(pred, t) {
   const team = pred.team_summary.team;
   if (!g) {
     card.replaceChildren(el("p", { class: "muted" }, "Regular season complete."));
-    renderDrivers(null, t);
+    document.getElementById("injury-panel").replaceChildren();
+    renderDrivers(null, t, cityName(team));
     return;
   }
   const ctx = pred.team_context;
@@ -113,7 +149,7 @@ function renderNextGame(pred, t) {
       { class: "side" },
       teamMark(abbr, 56),
       el("div", { class: "side-name" }, teamName(abbr)),
-      el("div", { class: "side-rec" }, `${ctx[abbr].wins}-${ctx[abbr].losses}`),
+      el("div", { class: "side-rec" }, ctx[abbr] ? `${ctx[abbr].wins}-${ctx[abbr].losses}` : ""),
     );
   const [away, home] = g.home ? [g.opponent, team] : [team, g.opponent];
   const when = new Date(`${g.date}T12:00:00Z`).toLocaleDateString(undefined, {
@@ -132,12 +168,15 @@ function renderNextGame(pred, t) {
     el(
       "p",
       { class: "muted next-opp" },
-      opp.wins + opp.losses === 0
-        ? `${teamName(g.opponent)}: ${opp.wins}-${opp.losses}`
-        : `${teamName(g.opponent)}: ${opp.wins}-${opp.losses}, net rating ${ord(opp.net_rank)} of 30, last 10 ${opp.last10}`,
+      !opp
+        ? teamName(g.opponent)
+        : opp.wins + opp.losses === 0
+          ? `${teamName(g.opponent)}: ${opp.wins}-${opp.losses}`
+          : `${teamName(g.opponent)}: ${opp.wins}-${opp.losses}, net rating ${ord(opp.net_rank)} of 30, last 10 ${opp.last10}`,
     ),
   );
-  renderDrivers(g, t);
+  // Drivers are stored from this team's side; the chart names the city, as in "Boston's projected margin".
+  renderDrivers(g, t, cityName(team));
   guarded("injury report", "injury-panel", () => renderInjuries(pred, g));
 }
 
@@ -161,6 +200,8 @@ function playerRow(p) {
   );
 }
 
+// One team's injury list, collapsed behind a toggle. Ids are unique so several columns can share a page.
+let rosterSeq = 0;
 function rosterColumn(abbr, players) {
   const byMinutes = (x, y) => (y.expected_minutes ?? 0) - (x.expected_minutes ?? 0);
   const listed = [
@@ -173,7 +214,7 @@ function rosterColumn(abbr, players) {
     return col;
   }
   const list = el("ul", { class: "players", hidden: "" }, ...listed.map(playerRow));
-  list.id = `inj-list-${abbr}`;
+  list.id = `inj-list-${abbr}-${++rosterSeq}`;
   const label = `Injury report (${listed.length})`;
   const btn = el("button", { class: "inj-toggle", type: "button", "aria-expanded": "false", "aria-controls": list.id }, `▸ ${label}`);
   btn.addEventListener("click", () => {
@@ -183,6 +224,15 @@ function rosterColumn(abbr, players) {
   });
   col.append(btn, list);
   return col;
+}
+
+// The source line under an injury report.
+function injurySource(available, asOfIso) {
+  if (!available) return "Injury report unavailable — prediction uses each team's usual availability.";
+  const asOf = asOfIso ? new Date(asOfIso) : null;
+  return asOf && !Number.isNaN(asOf.getTime())
+    ? `Injury report as of ${asOf.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} (ESPN)`
+    : "Injury report time unknown (ESPN)";
 }
 
 function renderInjuries(pred, g) {
@@ -198,25 +248,28 @@ function renderInjuries(pred, g) {
   }
   const teams = Object.entries(rep.teams ?? {});
   if (teams.length) parts.push(el("div", { class: "inj-cols" }, ...teams.map(([abbr, players]) => rosterColumn(abbr, players))));
-  let source = "Injury report unavailable — prediction uses each team's usual availability.";
-  if (rep.available) {
-    const asOf = rep.as_of ? new Date(rep.as_of) : null;
-    source = asOf && !Number.isNaN(asOf.getTime())
-      ? `Injury report as of ${asOf.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} (ESPN)`
-      : "Injury report time unknown (ESPN)";
-  }
-  parts.push(el("p", { class: "muted" }, source));
+  parts.push(el("p", { class: "muted" }, injurySource(rep.available, rep.as_of)));
   box.replaceChildren(...parts);
 }
 
-function renderDrivers(g, t) {
-  const wrap = document.getElementById("drivers-wrap");
+// The "why" chart for one game. `g.drivers` must already be signed for `sideName`'s side.
+// It fills `wrap` (default #drivers-wrap), which must be attached and visible so the chart can size itself.
+function renderDrivers(g, t, sideName, wrap = document.getElementById("drivers-wrap")) {
+  if (!wrap) return;
   if (!g || !g.drivers) {
     wrap.hidden = true;
+    wrap.replaceChildren();
     return;
   }
   wrap.hidden = false;
-  const box = document.getElementById("chart-drivers");
+  const box = el("div", { class: "chart" });
+  const tableBox = el("div", { class: "table-wrap" });
+  wrap.replaceChildren(
+    el("h3", {}, "Why the model leans this way"),
+    el("p", { class: "subtitle" }, `Points each factor adds to ${possessive(sideName)} projected margin. Green helps, gray hurts.`),
+    box,
+    el("details", {}, el("summary", {}, "Show as table"), tableBox),
+  );
   const data = g.drivers;
   const minValue = Math.min(...data.map((d) => d.value));
   const maxValue = Math.max(...data.map((d) => d.value));
@@ -224,10 +277,10 @@ function renderDrivers(g, t) {
     Plot.plot({
       width: box.clientWidth,
       height: 40 * data.length + 40,
-      marginLeft: 120,
+      marginLeft: 160,
       marginRight: 16,
       style: plotStyle(t),
-      x: { domain: [Math.min(-1, minValue * 1.3), Math.max(1, maxValue * 1.3)], label: "Points toward Boston", grid: true, ticks: 5, tickFormat: "d" },
+      x: { domain: [Math.min(-1, minValue * 1.3), Math.max(1, maxValue * 1.3)], label: `Points toward ${sideName}`, grid: true, ticks: 5, tickFormat: "d" },
       y: { domain: data.map((d) => d.label), label: null },
       marks: [
         Plot.barX(data, { x: "value", y: "label", fill: (d) => (d.value >= 0 ? t.accent : t.neutral), insetTop: 8, insetBottom: 8 }),
@@ -238,7 +291,7 @@ function renderDrivers(g, t) {
       ],
     }),
   );
-  document.getElementById("table-drivers").replaceChildren(
+  tableBox.replaceChildren(
     table(["Factor", "Points"], [...data.map((d) => [d.label, signed(d.value)]), ["Projected margin", signed(g.pred_margin)]]),
   );
 }
@@ -258,7 +311,7 @@ function renderOutlook(pred, history) {
   const tiles = [
     ["Projected record", `${median}-${82 - median}`, `80% range ${Math.round(s.proj_wins_p10)}–${Math.round(s.proj_wins_p90)} wins`, change(s.proj_wins_median, prev?.projected_wins_median, "wins")],
     ["Make playoffs", pct(s.p_playoffs), "includes the play-in", change(s.p_playoffs, prev?.playoff_prob, "pts")],
-    ["#1 seed in East", pct(s.p_seed1), "", change(s.p_seed1, prev?.seed1_prob, "pts")],
+    [`#1 seed in ${CONFERENCE_OF[s.team]}`, pct(s.p_seed1), "", change(s.p_seed1, prev?.seed1_prob, "pts")],
   ];
   document.getElementById("outlook").replaceChildren(
     ...tiles.map(([label, value, note, delta]) =>
@@ -285,6 +338,10 @@ function rankStrip(rank, label) {
 function renderContext(pred) {
   const team = pred.team_summary.team;
   const c = pred.team_context[team];
+  if (!c) {
+    document.getElementById("context").replaceChildren(el("p", { class: "muted" }, "League standings are unavailable right now."));
+    return;
+  }
   const started = c.wins + c.losses > 0;
   const games = (n) => `${n} ${n === 1 ? "game" : "games"}`;
   const gb = !started
@@ -297,7 +354,7 @@ function renderContext(pred) {
           ? "Tied for 1st"
           : `${games(-c.games_back)} ahead of 1st`;
   const facts = [
-    ["East standing", started ? ord(c.conf_rank) : "—", started ? gb : "Season not started"],
+    [`${CONFERENCE_OF[team]} standing`, started ? ord(c.conf_rank) : "—", started ? gb : "Season not started"],
     ["Last 10", c.last10, c.streak ? `Current streak: ${c.streak}` : ""],
   ];
   const ratings = [
@@ -305,6 +362,7 @@ function renderContext(pred) {
     ["Defense", started ? c.def_rating.toFixed(1) : "—", c.def_rank, "Points allowed per 100 possessions"],
     ["Net rating", started ? signed(c.net_rating) : "—", c.net_rank, "Offense minus defense"],
   ];
+  document.getElementById("context-sub").textContent = `Where ${cityName(team)} stands right now, from this season's games.`;
   document.getElementById("context").replaceChildren(
     el(
       "div",
@@ -340,8 +398,6 @@ function probBar(p) {
 }
 
 const whereCell = (g) => el("span", { class: "team" }, el("span", { class: "muted" }, g.home ? "vs" : "@"), teamMark(g.opponent, 20), el("span", {}, g.opponent));
-// Exactly 0.5 counts as favoring Boston.
-const calledIt = (g) => (g.pregame_win_prob >= 0.5) === g.result.startsWith("W");
 // The pick record counts games from metrics.record.since on (older files have no record).
 const tracked = (pred, g) => pred.metrics.record != null && g.date >= pred.metrics.record.since;
 const shortDate = (iso) =>
@@ -365,8 +421,8 @@ function renderRecord(pred) {
         "span",
         { class: "sub" },
         n
-          ? `Right-wrong picking Celtics games since ${since} · ${Math.round((100 * rec.correct) / n)}% correct`
-          : `Right-wrong picking Celtics games since ${since} · first pick graded after the next game`,
+          ? `Right-wrong picking ${teamName(pred.team_summary.team)} games since ${since} · ${Math.round((100 * rec.correct) / n)}% correct`
+          : `Right-wrong picking ${teamName(pred.team_summary.team)} games since ${since} · first pick graded after the next game`,
       ),
     ),
     el("p", { class: "muted record-note" }, "A pick is the side the model favored before tip-off."),
@@ -444,8 +500,9 @@ function renderUpcoming(pred) {
 function renderResults(pred) {
   const done = pred.games.filter((g) => g.completed).reverse();
   const mark = (g) => {
-    if (g.pregame_win_prob == null || !tracked(pred, g)) return "";
-    const ok = calledIt(g);
+    // `correct` is the pipeline's grade of the pre-game pick; only games the record counts get a mark.
+    if (g.correct == null || !tracked(pred, g)) return "";
+    const ok = g.correct;
     const label = ok ? "Model favored the winner" : "Model favored the loser";
     return el("span", { title: label, "aria-label": label, role: "img" }, ok ? "✓" : "✗");
   };
@@ -460,8 +517,8 @@ function renderResults(pred) {
   );
 }
 
-function setupTabs() {
-  const tabs = [...document.querySelectorAll("[role=tab]")];
+function setupTabs(root) {
+  const tabs = [...root.querySelectorAll("[role=tab]")];
   const activate = (tab, focus) => {
     for (const other of tabs) {
       const on = other === tab;
@@ -485,8 +542,20 @@ function setupTabs() {
 function renderHistory(history, t) {
   const box = document.getElementById("chart-history");
   const data = history.map((d) => ({ ...d, day: new Date(`${d.date}T12:00:00Z`) }));
+  const tableBox = document.getElementById("table-history");
   if (!data.length) {
     box.replaceChildren(el("p", { class: "muted" }, "The trend appears after the first daily updates."));
+    tableBox.replaceChildren();
+    return;
+  }
+  tableBox.replaceChildren(
+    table(
+      ["Date", "Record", "Median wins", "80% range", "Playoffs", "#1 seed"],
+      data.map((d) => [d.date, d.record, String(d.projected_wins_median), `${d.p10}–${d.p90}`, pct(d.playoff_prob), pct(d.seed1_prob)]),
+    ),
+  );
+  if (data.length < 2) {
+    box.replaceChildren(el("p", { class: "muted" }, `Tracking started ${shortDate(data[0].date)}; the chart fills in daily`));
     return;
   }
   const tip = (d) =>
@@ -508,12 +577,6 @@ function renderHistory(history, t) {
         Plot.tip(data, Plot.pointerX({ x: "day", y: "projected_wins_median", title: tip })),
       ],
     }),
-  );
-  document.getElementById("table-history").replaceChildren(
-    table(
-      ["Date", "Record", "Median wins", "80% range", "Playoffs", "#1 seed"],
-      data.map((d) => [d.date, d.record, String(d.projected_wins_median), `${d.p10}–${d.p90}`, pct(d.playoff_prob), pct(d.seed1_prob)]),
-    ),
   );
 }
 
@@ -546,6 +609,8 @@ function renderWins(pred, t) {
 
 function renderSeeds(pred, t) {
   const box = document.getElementById("chart-seeds");
+  const seedLabel = `${CONFERENCE_OF[pred.team_summary.team]} seed`;
+  document.getElementById("h-seeds").textContent = seedLabel;
   const sp = pred.seed_probabilities;
   const data = d3.range(1, 11).map((k) => ({ label: String(k), p: sp[String(k)] }));
   data.push({ label: "11–15", p: d3.sum(d3.range(11, 16), (k) => sp[String(k)]) });
@@ -555,7 +620,7 @@ function renderSeeds(pred, t) {
       height: 240,
       marginLeft: 44,
       style: plotStyle(t),
-      x: { type: "band", label: "East seed", padding: 0.2, domain: data.map((d) => d.label) },
+      x: { type: "band", label: seedLabel, padding: 0.2, domain: data.map((d) => d.label) },
       y: { label: "Probability", grid: true, tickFormat: "%" },
       marks: [
         Plot.barY(data, { x: "label", y: "p", fill: t.accent }),
@@ -569,9 +634,12 @@ function renderSeeds(pred, t) {
   );
 }
 
-function renderEast(pred) {
+function renderConference(pred) {
+  const conf = CONFERENCE_OF[pred.team_summary.team];
+  document.getElementById("h-conf").textContent = `${CONFERENCE_LONG[conf]} Conference projection`;
+  document.getElementById("conf-sub").textContent = `Current record and simulated outlook for every ${conf} team.`;
   const rows = pred.conference_table;
-  document.getElementById("east").replaceChildren(
+  document.getElementById("conf").replaceChildren(
     table(
       ["Team", "Record", "Proj. wins", "Playoffs", "#1 seed"],
       rows.map((r) => [teamLabel(r.team), `${r.wins}-${r.losses}`, r.proj_wins.toFixed(1), pct(r.p_playoffs), pct(r.p_seed1)]),
@@ -645,13 +713,55 @@ function renderHowExample(pred) {
     `that margin works out to a win chance of ${pct(g.win_prob)} for the ${teamName(pred.team_summary.team)}.`;
 }
 
-async function loadJson(path) {
-  const resp = await fetch(path, { cache: "no-store" });
-  if (!resp.ok) throw new Error(`${path}: HTTP ${resp.status}`);
-  return resp.json();
+// ---------------------------------------------------------------------------
+// Data loading, storage and app state
+
+// One fetch per path for the page's lifetime; a failed load is forgotten so a later call can retry.
+const jsonCache = new Map();
+function loadJson(path) {
+  if (!jsonCache.has(path)) {
+    const p = fetch(path, { cache: "no-store" }).then((resp) => {
+      if (!resp.ok) throw new Error(`${path}: HTTP ${resp.status}`);
+      return resp.json();
+    });
+    p.catch(() => jsonCache.delete(path));
+    jsonCache.set(path, p);
+  }
+  return jsonCache.get(path);
 }
 
-let state = null;
+// JSON values in localStorage. The site works without storage: reads fall back, writes are dropped.
+const store = {
+  get(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw == null ? fallback : JSON.parse(raw);
+    } catch {
+      return fallback;
+    }
+  },
+  set(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      // Storage unavailable (private mode, blocked): keep going without it.
+    }
+  },
+};
+
+// Followed teams, in the order they were followed.
+function followed() {
+  const list = store.get("followed", []);
+  if (!Array.isArray(list)) return [];
+  return [...new Set(list.filter((abbr) => typeof abbr === "string" && abbr in TEAMS))];
+}
+
+function setFollowed(list) {
+  store.set("followed", [...new Set(list.filter((abbr) => abbr in TEAMS))]);
+  renderNav(route());
+}
+
+const state = { league: null };
 
 let failed = false;
 let updatedBase = "";
@@ -667,45 +777,254 @@ function guarded(name, containerId, fn) {
   }
 }
 
-function safeRender() {
-  if (!state) return;
-  failed = false;
-  const t = theme();
-  const { pred, history, backtest } = state;
-  guarded("header", "hdr-meta", () => renderHeader(pred));
-  guarded("report card", "record", () => renderRecord(pred));
-  guarded("next game", "next-card", () => renderNextGame(pred, t));
-  guarded("outlook", "outlook", () => renderOutlook(pred, history));
-  guarded("context", "context", () => renderContext(pred));
-  guarded("upcoming games", "upcoming", () => renderUpcoming(pred));
-  guarded("results", "completed", () => renderResults(pred));
-  guarded("history", "chart-history", () => renderHistory(history, t));
-  guarded("wins", "chart-wins", () => renderWins(pred, t));
-  guarded("seeds", "chart-seeds", () => renderSeeds(pred, t));
-  guarded("east", "east", () => renderEast(pred));
-  guarded("backtest", "models", () => renderBacktest(backtest, t));
-  guarded("how it works", "how-example", () => renderHowExample(pred));
-  if (failed) {
-    const u = document.getElementById("updated");
-    u.textContent = `${updatedBase} · some sections failed to draw`;
+function showStatus() {
+  document.getElementById("updated").textContent = failed ? `${updatedBase} · some sections failed to draw` : updatedBase;
+}
+
+// ---------------------------------------------------------------------------
+// Router
+
+const views = new Map();
+
+// Register a view. It renders into #view-{name}, which is created if index.html has none.
+function registerView(name, render) {
+  views.set(name, render);
+  if (!document.getElementById(`view-${name}`)) {
+    document.querySelector("main").append(el("div", { id: `view-${name}`, class: "view", hidden: "" }));
   }
 }
 
-async function main() {
-  let pred, history, backtest;
+function route() {
+  let parts;
   try {
-    [pred, history, backtest] = await Promise.all([
-      loadJson("data/predictions.json"),
-      loadJson("data/history.json").catch(() => []),
-      loadJson("data/backtest.json").catch(() => null),
-    ]);
-  } catch (err) {
-    document.getElementById("updated").textContent = `Could not load predictions (${err.message}).`;
-    return;
+    parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
+  } catch {
+    return { view: "home", arg: null }; // malformed escape in the URL
   }
-  state = { pred, history, backtest };
-  setupTabs();
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", safeRender);
+  const [view, arg] = parts;
+  if (view === "team" && arg && arg.toUpperCase() in TEAMS) return { view: "team", arg: arg.toUpperCase() };
+  if (view === "game" && arg) return { view: "game", arg };
+  if (view === "about" && parts.length === 1) return { view: "about", arg: null };
+  // Views added later (e.g. a picks page) route as #/{name} with an optional argument.
+  if (view && !["home", "team", "game", "about"].includes(view) && views.has(view)) return { view, arg: arg ?? null };
+  return { view: "home", arg: null };
+}
+
+function renderCurrent() {
+  const r = route();
+  for (const name of views.keys()) document.getElementById(`view-${name}`).hidden = name !== r.view;
+  renderNav(r);
+  failed = false;
+  const t = theme();
+  const done = () => showStatus();
+  try {
+    Promise.resolve(views.get(r.view)(r.arg, t))
+      .catch((err) => viewFailed(r.view, err))
+      .finally(done);
+  } catch (err) {
+    viewFailed(r.view, err);
+    done();
+  }
+}
+
+function viewFailed(name, err) {
+  console.error(`View "${name}" failed to draw`, err);
+  failed = true;
+  document.getElementById(`view-${name}`).replaceChildren(el("p", { class: "muted" }, "This page could not be drawn."));
+}
+
+// ---------------------------------------------------------------------------
+// Nav bar
+
+// Fixed tabs around the followed teams. A new page is one entry here plus a registerView call.
+const NAV_LEAD = [{ view: "home", label: "Home", href: "#/" }];
+const NAV_TRAIL = [{ view: "about", label: "About", href: "#/about" }];
+
+function navTab(href, current, ...children) {
+  return el("a", { class: "navtab", href, ...(current ? { "aria-current": "page" } : {}) }, ...children);
+}
+
+function renderNav(r) {
+  const fixed = (tab) => navTab(tab.href, r.view === tab.view, tab.label);
+  const teams = followed().map((abbr) =>
+    navTab(
+      `#/team/${abbr}`,
+      r.view === "team" && r.arg === abbr,
+      teamMark(abbr, 22),
+      el("span", {}, teamName(abbr)),
+      el("span", { class: "fav", "aria-hidden": "true" }, "★"),
+    ),
+  );
+  const add = el("button", { class: "navtab nav-add", type: "button", "aria-haspopup": "dialog" }, "+ Add team");
+  add.addEventListener("click", openPicker);
+  const box = document.getElementById("nav-tabs");
+  // Re-rendering replaces the tabs; keep keyboard focus on the same link if it had it.
+  const focusedHref = box.contains(document.activeElement) ? document.activeElement.getAttribute("href") : null;
+  box.replaceChildren(...NAV_LEAD.map(fixed), ...teams, add, ...NAV_TRAIL.map(fixed));
+  if (focusedHref) box.querySelector(`a[href="${focusedHref}"]`)?.focus();
+  updateThemeButton();
+}
+
+function openPicker() {
+  const dialog = document.getElementById("team-picker");
+  const mine = followed();
+  const group = (conf, title) => {
+    const abbrs = Object.keys(TEAMS).filter((a) => CONFERENCE_OF[a] === conf).sort((a, b) => teamName(a).localeCompare(teamName(b)));
+    return el(
+      "div",
+      { class: "picker-group" },
+      el("h3", {}, title),
+      el(
+        "ul",
+        { class: "picker-list" },
+        ...abbrs.map((abbr) => {
+          const btn = el(
+            "button",
+            { class: "picker-team", type: "button" },
+            teamMark(abbr, 28),
+            el("span", {}, teamName(abbr)),
+            mine.includes(abbr) ? el("span", { class: "fav", title: "Following", "aria-label": "Following" }, "★") : "",
+          );
+          btn.addEventListener("click", () => {
+            dialog.close();
+            if (!mine.includes(abbr)) setFollowed([...mine, abbr]);
+            location.hash = `#/team/${abbr}`;
+            // The "+ Add team" button that opened the dialog was replaced; move focus to the new tab.
+            document.querySelector(`#nav-tabs a[href="#/team/${abbr}"]`)?.focus();
+          });
+          return el("li", {}, btn);
+        }),
+      ),
+    );
+  };
+  document.getElementById("picker-body").replaceChildren(group("East", "Eastern Conference"), group("West", "Western Conference"));
+  dialog.showModal();
+}
+
+function setupPicker() {
+  const dialog = document.getElementById("team-picker");
+  document.getElementById("picker-close").addEventListener("click", () => dialog.close());
+  // A click on the backdrop lands on the dialog element itself.
+  dialog.addEventListener("click", (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Theme: a stored choice wins; without one the CSS follows the device setting.
+
+const prefersDark = () => matchMedia("(prefers-color-scheme: dark)").matches;
+const effectiveTheme = () => document.documentElement.dataset.theme ?? (prefersDark() ? "dark" : "light");
+
+function applyStoredTheme() {
+  const stored = store.get("theme", null);
+  if (stored === "light" || stored === "dark") document.documentElement.dataset.theme = stored;
+}
+
+function updateThemeButton() {
+  const btn = document.getElementById("theme-toggle");
+  const next = effectiveTheme() === "dark" ? "light" : "dark";
+  btn.textContent = next === "light" ? "☀" : "☾";
+  btn.setAttribute("aria-label", `Switch to ${next} theme`);
+  btn.title = `Switch to ${next} theme`;
+}
+
+function toggleTheme() {
+  const next = effectiveTheme() === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  store.set("theme", next);
+  renderCurrent();
+}
+
+// ---------------------------------------------------------------------------
+// Views. Home and game detail live in home.js.
+
+// The team whose page is on screen, so switching teams resets the schedule to Upcoming.
+let shownTeam = null;
+
+// One team's page: the former Celtics page with the team as a parameter.
+async function renderTeam(abbr, t) {
+  const view = document.getElementById("view-team");
+  // The page is built once from its template and then redrawn in place, so a resize or theme change keeps
+  // the open schedule tab. It is rebuilt if a failed load replaced it with an error message.
+  if (!document.getElementById("team-page")) {
+    view.replaceChildren(document.getElementById("team-template").content.cloneNode(true));
+    setupTabs(view);
+    shownTeam = null;
+  }
+  const [teamFile, history] = await Promise.all([
+    loadJson(`data/teams/${abbr}.json`),
+    loadJson(`data/history/${abbr}.json`).catch((err) => {
+      console.error(`Could not load the ${abbr} history`, err);
+      return [];
+    }),
+  ]);
+  // The visitor may have moved on while the files loaded.
+  const now = route();
+  if (now.view !== "team" || now.arg !== abbr) return;
+  if (shownTeam !== abbr) {
+    document.getElementById("tab-upcoming").click();
+    shownTeam = abbr;
+  }
+  const pred = { ...teamFile, team_context: state.league?.team_context ?? {} };
+  const hist = Array.isArray(history) ? history : [];
+  guarded("header", "hdr-meta", () => renderHeader(pred));
+  guarded("report card", "record", () => renderRecord(pred));
+  guarded("next game", "next-card", () => renderNextGame(pred, t));
+  guarded("outlook", "outlook", () => renderOutlook(pred, hist));
+  guarded("context", "context", () => renderContext(pred));
+  guarded("upcoming games", "upcoming", () => renderUpcoming(pred));
+  guarded("results", "completed", () => renderResults(pred));
+  guarded("history", "chart-history", () => renderHistory(hist, t));
+  guarded("wins", "chart-wins", () => renderWins(pred, t));
+  guarded("seeds", "chart-seeds", () => renderSeeds(pred, t));
+  guarded("conference", "conf", () => renderConference(pred));
+}
+
+registerView("team", renderTeam);
+
+async function renderAbout(_arg, t) {
+  const backtest = await loadJson("data/backtest.json").catch((err) => {
+    console.error("Could not load the backtest", err);
+    return null;
+  });
+  guarded("backtest", "models", () => renderBacktest(backtest, t));
+  // "How it works" walks through the Celtics' next game.
+  let example = null;
+  try {
+    const bos = await loadJson("data/teams/BOS.json");
+    example = { ...bos, team_context: state.league?.team_context ?? {} };
+  } catch (err) {
+    console.error("Could not load the example team", err);
+  }
+  guarded("how it works", "how-example", () => {
+    if (example) renderHowExample(example);
+    else document.getElementById("how-example").hidden = true;
+  });
+}
+
+registerView("about", renderAbout);
+
+// ---------------------------------------------------------------------------
+// Bootstrap. Runs after every plain script on the page, so later scripts can register views first.
+
+async function main() {
+  applyStoredTheme();
+  setupPicker();
+  document.getElementById("theme-toggle").addEventListener("click", toggleTheme);
+  renderNav(route());
+  try {
+    state.league = await loadJson("data/league.json");
+    updatedBase = `Updated ${new Date(state.league.generated_at).toLocaleString()} · model ${state.league.model_version}`;
+  } catch (err) {
+    updatedBase = `Could not load league data (${err.message}).`;
+  }
+  window.addEventListener("hashchange", () => {
+    window.scrollTo(0, 0);
+    renderCurrent();
+  });
+  // Charts read colors from CSS, so a device theme change redraws the current view.
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderCurrent);
   let timer;
   let lastWidth = window.innerWidth;
   window.addEventListener("resize", () => {
@@ -713,9 +1032,9 @@ async function main() {
     if (window.innerWidth === lastWidth) return;
     lastWidth = window.innerWidth;
     clearTimeout(timer);
-    timer = setTimeout(safeRender, 150);
+    timer = setTimeout(renderCurrent, 150);
   });
-  safeRender();
+  renderCurrent();
 }
 
-main();
+document.addEventListener("DOMContentLoaded", main);
