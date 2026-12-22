@@ -13,8 +13,19 @@ const TEAMS = {
 };
 const teamName = (abbr) => TEAMS[abbr]?.[0] ?? abbr;
 
+// The place name each team goes by ("Boston" in "Boston Celtics").
+const CITY = {
+  ATL: "Atlanta", BKN: "Brooklyn", BOS: "Boston", CHA: "Charlotte", CHI: "Chicago", CLE: "Cleveland", DAL: "Dallas",
+  DEN: "Denver", DET: "Detroit", GSW: "Golden State", HOU: "Houston", IND: "Indiana", LAC: "LA", LAL: "Los Angeles",
+  MEM: "Memphis", MIA: "Miami", MIL: "Milwaukee", MIN: "Minnesota", NOP: "New Orleans", NYK: "New York",
+  OKC: "Oklahoma City", ORL: "Orlando", PHI: "Philadelphia", PHX: "Phoenix", POR: "Portland", SAC: "Sacramento",
+  SAS: "San Antonio", TOR: "Toronto", UTA: "Utah", WAS: "Washington",
+};
+const cityName = (abbr) => CITY[abbr] ?? abbr;
+
 const EAST = ["ATL", "BKN", "BOS", "CHA", "CHI", "CLE", "DET", "IND", "MIA", "MIL", "NYK", "ORL", "PHI", "TOR", "WAS"];
 const CONFERENCE_OF = Object.fromEntries(Object.keys(TEAMS).map((abbr) => [abbr, EAST.includes(abbr) ? "East" : "West"]));
+const CONFERENCE_LONG = { East: "Eastern", West: "Western" };
 
 const pct = (p) => (p == null ? "—" : `${Math.round(p * 100)}%`);
 const pct1 = (p) => `${(p * 100).toFixed(1)}%`;
@@ -89,17 +100,32 @@ function plotStyle(t) {
 
 const nextGame = (pred) => pred.games.find((g) => !g.completed) ?? null;
 
+function followButton(team) {
+  const btn = el("button", { id: "hdr-follow", class: "follow", type: "button" });
+  const paint = () => {
+    const on = followed().includes(team);
+    btn.textContent = on ? "★ Following" : "☆ Follow";
+    btn.setAttribute("aria-pressed", String(on));
+  };
+  btn.addEventListener("click", () => {
+    const mine = followed();
+    setFollowed(mine.includes(team) ? mine.filter((a) => a !== team) : [...mine, team]);
+    paint();
+  });
+  paint();
+  return btn;
+}
+
 function renderHeader(pred) {
   const team = pred.team_summary.team;
-  const c = pred.team_context[team];
   document.getElementById("hdr-logo").replaceChildren(teamMark(team, 64));
-  document.getElementById("hdr-title").textContent = `Boston ${teamName(team)} ${pred.season}`;
+  document.getElementById("hdr-title").textContent = `${cityName(team)} ${teamName(team)} ${pred.season}`;
+  document.getElementById("hdr-follow").replaceWith(followButton(team));
+  const c = pred.team_context[team];
   const started = c.wins + c.losses > 0;
   document.getElementById("hdr-meta").textContent = started
-    ? `${c.wins}-${c.losses} · ${ord(c.conf_rank)} in the East`
+    ? `${c.wins}-${c.losses} · ${ord(c.conf_rank)} in the ${CONFERENCE_OF[team]}`
     : `${c.wins}-${c.losses}`;
-  updatedBase = `Updated ${new Date(pred.generated_at).toLocaleString()} · model ${pred.model_version}`;
-  document.getElementById("updated").textContent = updatedBase;
 }
 
 function renderNextGame(pred, t) {
@@ -108,7 +134,8 @@ function renderNextGame(pred, t) {
   const team = pred.team_summary.team;
   if (!g) {
     card.replaceChildren(el("p", { class: "muted" }, "Regular season complete."));
-    renderDrivers(null, t, teamName(team));
+    document.getElementById("injury-panel").replaceChildren();
+    renderDrivers(null, t, cityName(team));
     return;
   }
   const ctx = pred.team_context;
@@ -142,7 +169,8 @@ function renderNextGame(pred, t) {
         : `${teamName(g.opponent)}: ${opp.wins}-${opp.losses}, net rating ${ord(opp.net_rank)} of 30, last 10 ${opp.last10}`,
     ),
   );
-  renderDrivers(g, t, teamName(team));
+  // Drivers are stored from this team's side; the chart names the city, as in "Boston's projected margin".
+  renderDrivers(g, t, cityName(team));
   guarded("injury report", "injury-panel", () => renderInjuries(pred, g));
 }
 
@@ -277,7 +305,7 @@ function renderOutlook(pred, history) {
   const tiles = [
     ["Projected record", `${median}-${82 - median}`, `80% range ${Math.round(s.proj_wins_p10)}–${Math.round(s.proj_wins_p90)} wins`, change(s.proj_wins_median, prev?.projected_wins_median, "wins")],
     ["Make playoffs", pct(s.p_playoffs), "includes the play-in", change(s.p_playoffs, prev?.playoff_prob, "pts")],
-    ["#1 seed in East", pct(s.p_seed1), "", change(s.p_seed1, prev?.seed1_prob, "pts")],
+    [`#1 seed in ${CONFERENCE_OF[s.team]}`, pct(s.p_seed1), "", change(s.p_seed1, prev?.seed1_prob, "pts")],
   ];
   document.getElementById("outlook").replaceChildren(
     ...tiles.map(([label, value, note, delta]) =>
@@ -316,7 +344,7 @@ function renderContext(pred) {
           ? "Tied for 1st"
           : `${games(-c.games_back)} ahead of 1st`;
   const facts = [
-    ["East standing", started ? ord(c.conf_rank) : "—", started ? gb : "Season not started"],
+    [`${CONFERENCE_OF[team]} standing`, started ? ord(c.conf_rank) : "—", started ? gb : "Season not started"],
     ["Last 10", c.last10, c.streak ? `Current streak: ${c.streak}` : ""],
   ];
   const ratings = [
@@ -324,6 +352,7 @@ function renderContext(pred) {
     ["Defense", started ? c.def_rating.toFixed(1) : "—", c.def_rank, "Points allowed per 100 possessions"],
     ["Net rating", started ? signed(c.net_rating) : "—", c.net_rank, "Offense minus defense"],
   ];
+  document.getElementById("context-sub").textContent = `Where ${cityName(team)} stands right now, from this season's games.`;
   document.getElementById("context").replaceChildren(
     el(
       "div",
@@ -359,8 +388,6 @@ function probBar(p) {
 }
 
 const whereCell = (g) => el("span", { class: "team" }, el("span", { class: "muted" }, g.home ? "vs" : "@"), teamMark(g.opponent, 20), el("span", {}, g.opponent));
-// Exactly 0.5 counts as favoring Boston.
-const calledIt = (g) => (g.pregame_win_prob >= 0.5) === g.result.startsWith("W");
 // The pick record counts games from metrics.record.since on (older files have no record).
 const tracked = (pred, g) => pred.metrics.record != null && g.date >= pred.metrics.record.since;
 const shortDate = (iso) =>
@@ -384,8 +411,8 @@ function renderRecord(pred) {
         "span",
         { class: "sub" },
         n
-          ? `Right-wrong picking Celtics games since ${since} · ${Math.round((100 * rec.correct) / n)}% correct`
-          : `Right-wrong picking Celtics games since ${since} · first pick graded after the next game`,
+          ? `Right-wrong picking ${teamName(pred.team_summary.team)} games since ${since} · ${Math.round((100 * rec.correct) / n)}% correct`
+          : `Right-wrong picking ${teamName(pred.team_summary.team)} games since ${since} · first pick graded after the next game`,
       ),
     ),
     el("p", { class: "muted record-note" }, "A pick is the side the model favored before tip-off."),
@@ -463,8 +490,9 @@ function renderUpcoming(pred) {
 function renderResults(pred) {
   const done = pred.games.filter((g) => g.completed).reverse();
   const mark = (g) => {
-    if (g.pregame_win_prob == null || !tracked(pred, g)) return "";
-    const ok = calledIt(g);
+    // `correct` is the pipeline's grade of the pre-game pick; only games the record counts get a mark.
+    if (g.correct == null || !tracked(pred, g)) return "";
+    const ok = g.correct;
     const label = ok ? "Model favored the winner" : "Model favored the loser";
     return el("span", { title: label, "aria-label": label, role: "img" }, ok ? "✓" : "✗");
   };
@@ -479,8 +507,8 @@ function renderResults(pred) {
   );
 }
 
-function setupTabs() {
-  const tabs = [...document.querySelectorAll("[role=tab]")];
+function setupTabs(root) {
+  const tabs = [...root.querySelectorAll("[role=tab]")];
   const activate = (tab, focus) => {
     for (const other of tabs) {
       const on = other === tab;
@@ -504,8 +532,20 @@ function setupTabs() {
 function renderHistory(history, t) {
   const box = document.getElementById("chart-history");
   const data = history.map((d) => ({ ...d, day: new Date(`${d.date}T12:00:00Z`) }));
+  const tableBox = document.getElementById("table-history");
   if (!data.length) {
     box.replaceChildren(el("p", { class: "muted" }, "The trend appears after the first daily updates."));
+    tableBox.replaceChildren();
+    return;
+  }
+  tableBox.replaceChildren(
+    table(
+      ["Date", "Record", "Median wins", "80% range", "Playoffs", "#1 seed"],
+      data.map((d) => [d.date, d.record, String(d.projected_wins_median), `${d.p10}–${d.p90}`, pct(d.playoff_prob), pct(d.seed1_prob)]),
+    ),
+  );
+  if (data.length < 2) {
+    box.replaceChildren(el("p", { class: "muted" }, `Tracking started ${shortDate(data[0].date)}; the chart fills in daily`));
     return;
   }
   const tip = (d) =>
@@ -527,12 +567,6 @@ function renderHistory(history, t) {
         Plot.tip(data, Plot.pointerX({ x: "day", y: "projected_wins_median", title: tip })),
       ],
     }),
-  );
-  document.getElementById("table-history").replaceChildren(
-    table(
-      ["Date", "Record", "Median wins", "80% range", "Playoffs", "#1 seed"],
-      data.map((d) => [d.date, d.record, String(d.projected_wins_median), `${d.p10}–${d.p90}`, pct(d.playoff_prob), pct(d.seed1_prob)]),
-    ),
   );
 }
 
@@ -565,6 +599,8 @@ function renderWins(pred, t) {
 
 function renderSeeds(pred, t) {
   const box = document.getElementById("chart-seeds");
+  const seedLabel = `${CONFERENCE_OF[pred.team_summary.team]} seed`;
+  document.getElementById("h-seeds").textContent = seedLabel;
   const sp = pred.seed_probabilities;
   const data = d3.range(1, 11).map((k) => ({ label: String(k), p: sp[String(k)] }));
   data.push({ label: "11–15", p: d3.sum(d3.range(11, 16), (k) => sp[String(k)]) });
@@ -574,7 +610,7 @@ function renderSeeds(pred, t) {
       height: 240,
       marginLeft: 44,
       style: plotStyle(t),
-      x: { type: "band", label: "East seed", padding: 0.2, domain: data.map((d) => d.label) },
+      x: { type: "band", label: seedLabel, padding: 0.2, domain: data.map((d) => d.label) },
       y: { label: "Probability", grid: true, tickFormat: "%" },
       marks: [
         Plot.barY(data, { x: "label", y: "p", fill: t.accent }),
@@ -588,9 +624,12 @@ function renderSeeds(pred, t) {
   );
 }
 
-function renderEast(pred) {
+function renderConference(pred) {
+  const conf = CONFERENCE_OF[pred.team_summary.team];
+  document.getElementById("h-conf").textContent = `${CONFERENCE_LONG[conf]} Conference projection`;
+  document.getElementById("conf-sub").textContent = `Current record and simulated outlook for every ${conf} team.`;
   const rows = pred.conference_table;
-  document.getElementById("east").replaceChildren(
+  document.getElementById("conf").replaceChildren(
     table(
       ["Team", "Record", "Proj. wins", "Playoffs", "#1 seed"],
       rows.map((r) => [teamLabel(r.team), `${r.wins}-${r.losses}`, r.proj_wins.toFixed(1), pct(r.p_playoffs), pct(r.p_seed1)]),
@@ -888,11 +927,51 @@ function toggleTheme() {
 }
 
 // ---------------------------------------------------------------------------
-// Views. Home and game detail live in home.js. Team is a placeholder until its page lands.
+// Views. Home and game detail live in home.js.
 
-registerView("team", (arg) => {
-  document.getElementById("view-team").replaceChildren(el("p", { class: "muted" }, `Team: ${arg}`));
-});
+// The team whose page is on screen, so switching teams resets the schedule to Upcoming.
+let shownTeam = null;
+
+// One team's page: the former Celtics page with the team as a parameter.
+async function renderTeam(abbr, t) {
+  const view = document.getElementById("view-team");
+  // The page is built once from its template and then redrawn in place, so a resize or theme change keeps
+  // the open schedule tab. It is rebuilt if a failed load replaced it with an error message.
+  if (!document.getElementById("team-page")) {
+    view.replaceChildren(document.getElementById("team-template").content.cloneNode(true));
+    setupTabs(view);
+    shownTeam = null;
+  }
+  const [teamFile, history] = await Promise.all([
+    loadJson(`data/teams/${abbr}.json`),
+    loadJson(`data/history/${abbr}.json`).catch((err) => {
+      console.error(`Could not load the ${abbr} history`, err);
+      return [];
+    }),
+  ]);
+  // The visitor may have moved on while the files loaded.
+  const now = route();
+  if (now.view !== "team" || now.arg !== abbr) return;
+  if (shownTeam !== abbr) {
+    document.getElementById("tab-upcoming").click();
+    shownTeam = abbr;
+  }
+  const pred = { ...teamFile, team_context: state.league?.team_context ?? {} };
+  const hist = Array.isArray(history) ? history : [];
+  guarded("header", "hdr-meta", () => renderHeader(pred));
+  guarded("report card", "record", () => renderRecord(pred));
+  guarded("next game", "next-card", () => renderNextGame(pred, t));
+  guarded("outlook", "outlook", () => renderOutlook(pred, hist));
+  guarded("context", "context", () => renderContext(pred));
+  guarded("upcoming games", "upcoming", () => renderUpcoming(pred));
+  guarded("results", "completed", () => renderResults(pred));
+  guarded("history", "chart-history", () => renderHistory(hist, t));
+  guarded("wins", "chart-wins", () => renderWins(pred, t));
+  guarded("seeds", "chart-seeds", () => renderSeeds(pred, t));
+  guarded("conference", "conf", () => renderConference(pred));
+}
+
+registerView("team", renderTeam);
 
 async function renderAbout(_arg, t) {
   const backtest = await loadJson("data/backtest.json").catch((err) => {

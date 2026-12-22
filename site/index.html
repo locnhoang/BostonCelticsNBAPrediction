@@ -29,6 +29,82 @@
   <main>
     <div id="view-home" class="view" hidden></div>
     <div id="view-team" class="view" hidden></div>
+    <template id="team-template">
+      <div id="team-page">
+        <header class="page-header">
+          <span id="hdr-logo"></span>
+          <div>
+            <h1 id="hdr-title"></h1>
+            <p id="hdr-meta" class="hdr-meta"></p>
+            <button id="hdr-follow" class="follow" type="button" hidden></button>
+          </div>
+        </header>
+
+        <section aria-labelledby="h-report">
+          <h2 id="h-report">Model report card</h2>
+          <div id="record"></div>
+        </section>
+
+        <section aria-labelledby="h-next">
+          <h2 id="h-next">Next game</h2>
+          <p class="subtitle">Win chance from the model, and what it is based on.</p>
+          <div id="next-card"></div>
+          <div id="injury-panel"></div>
+          <div id="drivers-wrap" hidden></div>
+        </section>
+
+        <section aria-labelledby="h-outlook">
+          <h2 id="h-outlook">Season outlook</h2>
+          <p class="subtitle">From 10,000 simulations of the rest of the season.</p>
+          <div id="outlook" class="tiles"></div>
+        </section>
+
+        <section aria-labelledby="h-context">
+          <h2 id="h-context">Team context</h2>
+          <p id="context-sub" class="subtitle"></p>
+          <div id="context"></div>
+        </section>
+
+        <section aria-labelledby="h-schedule">
+          <h2 id="h-schedule">Schedule</h2>
+          <div class="tabs" role="tablist" aria-label="Schedule view">
+            <button role="tab" id="tab-upcoming" aria-controls="upcoming" aria-selected="true" tabindex="0">Upcoming</button>
+            <button role="tab" id="tab-results" aria-controls="completed" aria-selected="false" tabindex="-1">Results</button>
+          </div>
+          <p class="subtitle">Select an upcoming game to see its breakdown.</p>
+          <div id="upcoming" class="table-wrap" role="tabpanel" tabindex="0" aria-labelledby="tab-upcoming"></div>
+          <div id="completed" class="table-wrap" role="tabpanel" tabindex="0" aria-labelledby="tab-results" hidden></div>
+        </section>
+
+        <section aria-labelledby="h-history">
+          <h2 id="h-history">Projected wins over time</h2>
+          <p class="subtitle">Median projection with the 80% range, one point per daily update.</p>
+          <div id="chart-history" class="chart"></div>
+          <details><summary>Show as table</summary><div id="table-history" class="table-wrap"></div></details>
+        </section>
+
+        <div class="two-col">
+          <section aria-labelledby="h-wins">
+            <h2 id="h-wins">Final win total</h2>
+            <p class="subtitle">Share of simulated seasons ending at each win total.</p>
+            <div id="chart-wins" class="chart"></div>
+            <details><summary>Show as table</summary><div id="table-wins" class="table-wrap"></div></details>
+          </section>
+          <section aria-labelledby="h-seeds">
+            <h2 id="h-seeds">Seed</h2>
+            <p class="subtitle">Seeds 7–10 go to the play-in; 11–15 miss the postseason.</p>
+            <div id="chart-seeds" class="chart"></div>
+            <details><summary>Show as table</summary><div id="table-seeds" class="table-wrap"></div></details>
+          </section>
+        </div>
+
+        <section aria-labelledby="h-conf">
+          <h2 id="h-conf">Conference projection</h2>
+          <p id="conf-sub" class="subtitle"></p>
+          <div id="conf" class="table-wrap"></div>
+        </section>
+      </div>
+    </template>
     <div id="view-game" class="view" hidden></div>
 
     <div id="view-about" class="view" hidden>

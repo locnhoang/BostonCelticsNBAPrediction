@@ -301,3 +301,6 @@ footer a { color: var(--text-secondary); }
 .game-card { margin-top: 0; }
 .side-score { font-size: 32px; line-height: 1.1; color: var(--muted); font-variant-numeric: tabular-nums; }
 .side-score.pk { color: var(--text); }
+.follow { font: inherit; font-size: 14px; margin-top: var(--s2); padding: var(--s1) var(--s3); border-radius: 999px; cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--text-secondary); }
+.follow[aria-pressed="true"] { background: var(--accent-soft); color: var(--text); border-color: var(--accent); }
+.follow:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
