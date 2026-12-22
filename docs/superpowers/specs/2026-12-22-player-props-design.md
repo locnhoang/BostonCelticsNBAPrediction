@@ -1,7 +1,7 @@
 # Player Props — Design
 
 **Date:** 2026-12-22
-**Status:** Draft, pending approval
+**Status:** Approved 2026-12-22, pending implementation plan
 **Builds on:**
 - `2026-11-18-league-wide-design.md`: Home slate, game detail, the extension point for new top-bar tabs, the Mac daily runner.
 - `2026-11-13-injury-adjustments-design.md`: player logs, rotation/absence detection, ESPN injury feed, name matching.
