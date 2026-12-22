@@ -3,7 +3,7 @@ from datetime import date
 import pandas as pd
 import pytest
 
-from celtics.data.cache import player_season_path, refresh_players
+from celtics.data.cache import load_all_players, player_season_path, refresh_players
 from celtics.data.fetch import FetchBlockedError, nba_team_ids
 from celtics.data.parse import PLAYER_COLUMNS, playerlog_to_frame
 from celtics.data.validate import DataValidationError, validate_players
@@ -128,3 +128,27 @@ def test_refresh_players_without_cache_reraises_fetch_failure(tmp_path, monkeypa
     monkeypatch.setattr("celtics.data.cache.FIRST_SEASON", 2026)
     with pytest.raises(FetchBlockedError):
         refresh_players(tmp_path, date(2026, 11, 13), fetch=_raising(FetchBlockedError("403")), pause=0)
+
+
+def test_refresh_players_refetches_legacy_season_without_threes(tmp_path, monkeypatch):
+    monkeypatch.setattr("celtics.data.cache.FIRST_SEASON", 2014)
+    legacy = playerlog_to_frame(pd.DataFrame(_fake_players(2014)), 2014).drop(columns=["fg3m", "fg3a"])
+    legacy.to_parquet(player_season_path(tmp_path, 2014))
+    calls = []
+
+    def fake(season):
+        calls.append(season)
+        return pd.DataFrame(_fake_players(season))
+
+    refresh_players(tmp_path, date(2015, 11, 1), fetch=fake, pause=0)
+    assert 2014 in calls
+    assert "fg3m" in pd.read_parquet(player_season_path(tmp_path, 2014)).columns
+
+
+def test_load_all_players_tolerates_legacy_file(tmp_path):
+    legacy = playerlog_to_frame(
+        pd.DataFrame([player_rows("0021400001", "2014-11-01", "BOS", 1, "A B", 30)]), 2014
+    ).drop(columns=["fg3m", "fg3a"])
+    legacy.to_parquet(player_season_path(tmp_path, 2014))
+    out = load_all_players(tmp_path)
+    assert out["fg3m"].isna().all() and out.columns.tolist() == PLAYER_COLUMNS

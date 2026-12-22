@@ -8,6 +8,7 @@ from datetime import date
 from pathlib import Path
 
 import pandas as pd
+import pyarrow.parquet as pq
 
 from celtics.config import FIRST_SEASON, current_season
 from celtics.data.fetch import FetchBlockedError, fetch_season_gamelog, fetch_season_playerlog
@@ -95,7 +96,7 @@ def load_all_players(raw_dir: Path) -> pd.DataFrame:
     files = sorted(Path(raw_dir).glob("players_*.parquet"))
     if not files:
         return empty_players()
-    players = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
+    players = pd.concat([pd.read_parquet(f).reindex(columns=PLAYER_COLUMNS) for f in files], ignore_index=True)
     players["date"] = pd.to_datetime(players["date"])
     players["season"] = players["season"].astype("int64")
     return players.sort_values(["date", "game_id", "team", "player_id"]).reset_index(drop=True)[PLAYER_COLUMNS]
@@ -112,7 +113,7 @@ def refresh_players(
     season = current_season(today)
     for past in range(FIRST_SEASON, season):
         path = player_season_path(raw_dir, past)
-        if not path.exists():
+        if not path.exists() or "fg3m" not in pq.read_schema(path).names:
             players = _parse(playerlog_to_frame, fetch(past), past)
             n_games, n_teams = players["game_id"].nunique(), players["team"].nunique()
             if n_teams < MIN_PAST_TEAMS or n_games < MIN_PAST_GAMES:

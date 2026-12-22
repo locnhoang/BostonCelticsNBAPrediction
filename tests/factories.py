@@ -29,7 +29,7 @@ def player_rows(game_id, date, team, player_id, name, minutes, **stats):
         "PLAYER_NAME": name,
         "MIN": minutes,
     }
-    row.update({k: 0 for k in ("PTS", "FGM", "FGA", "FTM", "FTA", "OREB", "DREB", "AST", "STL", "BLK", "TOV", "PF")})
+    row.update({k: 0 for k in ("PTS", "FGM", "FGA", "FG3M", "FG3A", "FTM", "FTA", "OREB", "DREB", "AST", "STL", "BLK", "TOV", "PF")})
     row.update({k.upper(): v for k, v in stats.items()})
     return row
 
