@@ -146,27 +146,31 @@ def test_match_athletes_uses_latest_team_and_drops_ambiguous():
     assert out[["player_id", "team"]].values.tolist() == [[1, "TOR"]]
 
 
-def test_fetch_props_feed():
+def test_fetch_props_feed(tmp_path):
     def get(url):
         if "scoreboard" in url:
             assert "dates=20261222" in url
             return load("espn_scoreboard.json")
+        if "/athletes/" in url:
+            return {"displayName": "Anthony Davis"}
         if "401910169" in url:
             return {"pageCount": 1, "items": _items()[:4]}
         raise FetchBlockedError("x")
 
     from datetime import date
 
-    feed = fetch_props_feed(date(2026, 12, 22), Path("unused"), get_json=get)
+    feed = fetch_props_feed(date(2026, 12, 22), tmp_path / "names.json", get_json=get)
     assert [e.event_id for e in feed.events] == ["401910169", "401910171"]
     assert list(feed.lines) == ["401910169"]
     assert feed.as_of == "2026-12-22T22:30Z"
+    assert feed.names == {"6583": "Anthony Davis"}
+    assert json.loads((tmp_path / "names.json").read_text()) == {"6583": "Anthony Davis"}
 
 
-def test_fetch_props_feed_scoreboard_failure():
+def test_fetch_props_feed_scoreboard_failure(tmp_path):
     from datetime import date
 
     def bad(url):
         raise FetchBlockedError("x")
 
-    assert fetch_props_feed(date(2026, 12, 22), Path("unused"), get_json=bad) is None
+    assert fetch_props_feed(date(2026, 12, 22), tmp_path / "n.json", get_json=bad) is None

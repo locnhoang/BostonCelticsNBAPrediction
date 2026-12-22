@@ -190,10 +190,11 @@ class PropsFeed:
     events: list[EspnEvent]
     lines: dict[str, pd.DataFrame] = field(default_factory=dict)  # event_id -> lines
     as_of: str | None = None
+    names: dict[str, str] = field(default_factory=dict)  # athlete_id -> displayName
 
 
 def fetch_props_feed(day: date, names_cache: Path, get_json: Callable[[str], dict] = _get_json) -> PropsFeed | None:
-    """Scoreboard plus lines for every game; names_cache is used later by athlete_names callers."""
+    """Scoreboard, lines for every game, and the athlete names (cached in names_cache)."""
     try:
         events = parse_scoreboard(get_json(SCOREBOARD_URL.format(d=day.strftime("%Y%m%d"))))
     except Exception as exc:
@@ -205,4 +206,6 @@ def fetch_props_feed(day: date, names_cache: Path, get_json: Callable[[str], dic
         if df is not None:
             lines[ev.event_id] = df
     stamps = [u for df in lines.values() for u in df["updated"] if u]
-    return PropsFeed(events, lines, max(stamps) if stamps else None)
+    ids = sorted({a for df in lines.values() for a in df["athlete_id"]})
+    names = athlete_names(ids, names_cache, get_json) if ids else {}
+    return PropsFeed(events, lines, max(stamps) if stamps else None, names)
