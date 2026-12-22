@@ -13,6 +13,7 @@ from celtics.config import (
     PROPS_FIRST_SEASON,
     PROPS_H2H_SEASONS,
     PROPS_RATE_PRIOR_MINUTES,
+    PROPS_SEASON_RATE_PRIOR_MINUTES,
     PROPS_WOWY_MIN_GAMES,
     ROTATION_WINDOW,
     VALUE_DECAY,
@@ -415,12 +416,8 @@ def _player_features(df: pd.DataFrame) -> None:
         den = dmin + weight
         rate = np.maximum(np.divide(num, den, out=np.zeros(len(df)), where=den > 0), 0.0)
         df[f"rate_{s}"] = rate
-        season_rate = np.divide(
-            in_season[f"x_{s}"].to_numpy(), season_min, out=np.zeros(len(df)), where=season_min > 0
-        )
-        df[f"season_rate_{s}"] = np.where(
-            season_min > 0, season_rate, np.where(prev_min > 0, last, rate)
-        )
+        k = PROPS_SEASON_RATE_PRIOR_MINUTES
+        df[f"season_rate_{s}"] = (in_season[f"x_{s}"].to_numpy() + k * rate) / (season_min + k)
     df["role"] = _role(df["rate_ast"], df["rate_reb"])
 
     h2h = _season_window(df, ["player_id", "opp"], ["x_min", *xs], PROPS_H2H_SEASONS - 1)
@@ -575,18 +572,36 @@ def _out_features(
         columns=OUT_SHARES,
         index=pd.MultiIndex.from_frame(keys[["game_id", "team"]]),
     )
-    own = shares.reindex(pd.MultiIndex.from_arrays([df["game_id"], df["team"]])).fillna(0.0)
+    row_key = pd.MultiIndex.from_arrays([df["game_id"], df["team"]])
+    own = shares.reindex(row_key).fillna(0.0).to_numpy(copy=True)
+    # a live Day-To-Day player is in his team's missing set; he is not his own missing teammate
+    self_key = pd.MultiIndex.from_arrays([miss["game_id"], miss["team"], miss["player_id"]])
+    self_numer = pd.DataFrame(miss[cols].mul(miss["w"], axis=0).to_numpy(), index=self_key)
+    self_numer = self_numer.groupby(level=[0, 1, 2]).sum()
+    mine = self_numer.reindex(
+        pd.MultiIndex.from_arrays([df["game_id"], df["team"], df["player_id"]])
+    )
+    mine = mine.fillna(0.0).to_numpy()
+    row_denom = pd.DataFrame(denom, index=shares.index).reindex(row_key).to_numpy()
+    own -= np.nan_to_num(np.divide(mine, row_denom, out=np.zeros_like(mine), where=row_denom > 0))
     opp = shares.reindex(pd.MultiIndex.from_arrays([df["game_id"], df["opp"]])).fillna(0.0)
-    df[OUT_SHARES] = own.to_numpy()
+    df[OUT_SHARES] = np.maximum(own, 0.0)
     df["opp_out_min_share"] = opp["out_min_share"].to_numpy()
     df["opp_out_reb_share"] = opp["out_reb_share"].to_numpy()
 
     # the highest-minutes missing teammate, and his with/without split this + last season
-    top = miss[miss["w"] >= 0.5].sort_values("x_min", ascending=False, kind="stable")
-    top = top.drop_duplicates(["game_id", "team"]).set_index(["game_id", "team"])
-    top = top.reindex(pd.MultiIndex.from_arrays([df["game_id"], df["team"]]))
-    df["_top"] = top["player_id"].to_numpy()
-    df["top_out_name"] = top["player_name"].where(top["player_name"].notna(), None).to_numpy()
+    # (the two best per team-game, so a missing player's own row falls back to the second)
+    ranked = miss[miss["w"] >= 0.5].sort_values("x_min", ascending=False, kind="stable")
+    ranked = ranked.assign(_n=ranked.groupby(["game_id", "team"]).cumcount())
+    first = ranked[ranked["_n"] == 0].set_index(["game_id", "team"]).reindex(row_key)
+    second = ranked[ranked["_n"] == 1].set_index(["game_id", "team"]).reindex(row_key)
+    is_self = first["player_id"].to_numpy() == df["player_id"].to_numpy()
+    top_id = np.where(is_self, second["player_id"].to_numpy(), first["player_id"].to_numpy())
+    top_name = np.where(is_self, second["player_name"].to_numpy(), first["player_name"].to_numpy())
+    df["_top"] = top_id.astype(float)
+    df["top_out_name"] = pd.Series(
+        [n if isinstance(n, str) else None for n in top_name], index=df.index, dtype=object
+    )
     df["wowy_min"] = 0.0
     df["wowy_pts"] = 0.0
 
@@ -640,8 +655,15 @@ def prop_rows(
 
     df["dtd"] = df["_up"] & (df["p_out"] > 0) & (df["p_out"] < 1)
     out = df[mask].copy()
-    rank = out.groupby(["game_id", "team"])["_window_min"].rank(method="first", ascending=False)
-    out["starter"] = (rank <= 5).astype(float)
+    # starters: top 5 of the players expected to play (live: p_out < 0.5); a likely absentee
+    # still counts as a starter if his minutes beat that top 5
+    pool = out[out["p_out"] < 0.5]
+    rank = pool.groupby(["game_id", "team"])["_window_min"].rank(method="first", ascending=False)
+    fifth = pool[rank == 5].set_index(["game_id", "team"])["_window_min"]
+    cut = fifth.reindex(pd.MultiIndex.from_arrays([out["game_id"], out["team"]])).to_numpy()
+    starter = np.where(np.isnan(cut), True, out["_window_min"].to_numpy() > cut)
+    starter[out.index.get_indexer(pool.index)] = (rank <= 5).to_numpy()
+    out["starter"] = starter.astype(float)
     features = list(dict.fromkeys(
         [*MIN_FEATURES, *(c for cols in RATE_FEATURES.values() for c in cols if not c.startswith("h2h_"))]
     ))  # fmt: skip

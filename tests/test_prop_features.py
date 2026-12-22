@@ -52,8 +52,11 @@ def test_features_are_point_in_time(league, rows):
     bumped = players.copy()
     hit = bumped.game_id == target.game_id
     bumped.loc[hit, STAT_COLS] *= 3
+    bumped_games = games.copy()
+    ghit = bumped_games.game_id == target.game_id
+    bumped_games.loc[ghit, ["home_pts", "away_pts", "poss"]] *= 3
     again = (
-        prop_rows(games, bumped, margins)
+        prop_rows(bumped_games, bumped, margins)
         .set_index(["game_id", "player_id"])
         .loc[(target.game_id, target.player_id)]
     )
@@ -188,3 +191,46 @@ def test_upcoming_players_uses_rotation_and_injuries(league):
     assert set(up.team) == {nxt.home_team, nxt.away_team} and len(up) == 20
     assert up.set_index("player_id").loc[star, "p_out"] == 1.0
     assert up["p_out"].sum() == 1.0
+
+
+def _tonight(league, p_outs):
+    games, players, margins = league
+    nxt = games[games.home_pts.isna()].iloc[0]
+    up = pd.concat(
+        [
+            _rotation(players, nxt.home_team, nxt.game_id),
+            _rotation(players, nxt.away_team, nxt.game_id),
+        ],
+        ignore_index=True,
+    )
+    home_ids = up.loc[up.team == nxt.home_team, "player_id"].tolist()
+    for k, p in p_outs.items():
+        up.loc[up.player_id == home_ids[k], "p_out"] = p
+    out = prop_rows(games, players, margins, up)
+    return out[out.game_id == nxt.game_id].set_index("player_id"), home_ids
+
+
+def test_dtd_player_is_not_his_own_missing_teammate(league):
+    with_dtd, ids = _tonight(league, {0: 1.0, 1: 0.5})
+    without, _ = _tonight(league, {0: 1.0})
+    dtd = ids[1]
+    assert with_dtd.loc[dtd, "out_min_share"] == pytest.approx(without.loc[dtd, "out_min_share"])
+    assert with_dtd.loc[ids[2], "out_min_share"] > without.loc[ids[2], "out_min_share"]
+    only_dtd, _ = _tonight(league, {1: 0.6})
+    assert only_dtd.loc[ids[1], "top_out_name"] is None
+    assert only_dtd.loc[ids[1], "out_min_share"] == 0.0
+    assert only_dtd.loc[ids[2], "top_out_name"] == only_dtd.loc[ids[1], "player_name"]
+
+
+def test_live_starters_ignore_likely_absentees(league):
+    tonight, ids = _tonight(league, {0: 0.6})
+    home = tonight.loc[ids]
+    assert home["starter"].sum() == 6  # 5 from the p_out < 0.5 pool, plus the 0.6 star
+    assert home.loc[ids[5], "starter"] == 1.0  # the sixth man moves into the top 5
+    assert home.loc[ids[0], "starter"] == 1.0
+
+
+def test_season_rate_is_shrunk_toward_rate(rows):
+    early = rows[rows.season == 2016].groupby("player_id").head(1)
+    assert (early["season_rate_pts"] - early["rate_pts"]).abs().max() < 1e-9
+    assert rows["season_rate_pts"].max() < 1.5

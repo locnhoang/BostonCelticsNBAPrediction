@@ -48,6 +48,7 @@ DEFAULT_REST = 2
 
 PROPS_FIRST_SEASON = 2016  # first season with player-prop rows (earlier seasons only warm up features)
 PROPS_RATE_PRIOR_MINUTES = 200.0  # per-minute rates shrink toward last season's rate with this weight
+PROPS_SEASON_RATE_PRIOR_MINUTES = 50.0  # season-to-date rate shrinks toward rate_{stat}
 PROPS_H2H_SEASONS = 3  # history vs the opponent: this season and the two before
 PROPS_DEFAULT_H2H_SHRINK = 300.0  # minutes; overridden by the props backtest
 PROPS_H2H_SHRINK_GRID = [100.0, 300.0, 1000.0]
