@@ -45,6 +45,15 @@ uv run pytest               # tests (offline)
 
 **Local setup note:** if the repo lives in an iCloud-synced folder such as Desktop or Documents, iCloud hides `.venv` contents and Python skips the editable-install `.pth` file. Fix: `mv .venv .venv.nosync && ln -s .venv.nosync .venv`.
 
+## Player props
+
+- **What is projected:** each night, for every player projected for 20+ minutes, a Monte Carlo simulation (2,000 draws, with a shared game factor so a player's stats move together) gives a probability for the DraftKings over/under on points, rebounds, assists, threes, steals and the combos (PR, PA, AR, PRA). Blocks are projected but never picked.
+- **The gate:** a market is only eligible if its backtest projection error beat the last-10 and season-average baselines. Enabled: pts, reb, ast, fg3m, stl, pts_reb, pts_ast, ast_reb, pra. Blocks is off. A pick also needs a 5-point edge over the no-vig line, and the card is capped at 10 a night, 3 per game, 1 per player.
+- **Calibration:** raw probabilities are recalibrated per market (a logistic fit on the backtest). Fitted on seasons 2018-2022 and checked on held-out 2023-2025, calibration error drops in nearly every market (points 4.9% to 2.2%, PRA 4.9% to 2.4%); blocks got worse, which is another reason it stays off. Details in `site/data/props_backtest.json`.
+- **The record:** there are no historical prop lines, so the backtest measures projections only. The pick record is separate from the game record, starts on the launch date (2026-12-22), and is never reset or back-filled. Picks are locked once posted and graded from box scores.
+- **Schedule:** `celtics update --props-only` runs at 5 PM local via launchd (`com.celtics.props`, installed by `scripts/install_launchd.sh`), after lines and lineups settle; the 10:30 run also refreshes props.
+- **Disclaimer:** props are model estimates for information and entertainment only, not betting advice. Lines move, injuries change, and past results do not guarantee future ones.
+
 ## Automation
 
 - The daily update runs from a Mac via launchd (`scripts/install_launchd.sh`, 10:30 local) and pushes to `main`; pushes to `site/` deploy the site. `.github/workflows/daily.yml` is manual-only, because stats.nba.com blocks GitHub-hosted runners.

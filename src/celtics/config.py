@@ -57,7 +57,7 @@ PROPS_DRAWS = 2000  # Monte Carlo draws per player-game
 PROPS_GAME_FACTOR_SHAPE = 25.0  # gamma game factor shared by a player's stats (sd 0.2)
 PROPS_CALIBRATION_SAMPLE = 20_000  # backtest test rows simulated for the calibration table
 PROPS_CALIBRATOR_HOLDOUT = 3  # last test seasons held out to report the calibrators' honest error
-PROPS_TRACK_FROM = "2027-01-01"  # placeholder: the props pick record's start date (set at launch)
+PROPS_TRACK_FROM = "2026-12-22"  # props pick record starts here (launch day); never reset
 
 
 @dataclass(frozen=True)
