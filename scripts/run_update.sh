@@ -17,8 +17,9 @@ lockdir="$(git rev-parse --git-dir)/celtics-update.lock"
 waited=0
 until mkdir "$lockdir" 2>/dev/null; do
   holder=$(cat "$lockdir/pid" 2>/dev/null || true)
-  if [[ -n "$holder" ]] && ! kill -0 "$holder" 2>/dev/null; then
-    echo "run_update: removing stale lock of dead run $holder" >&2
+  age=$(( $(date +%s) - $(stat -f %m "$lockdir" 2>/dev/null || date +%s) ))
+  if { [[ -n "$holder" ]] && ! kill -0 "$holder" 2>/dev/null; } || (( age > 10800 )); then
+    echo "run_update: removing stale lock (holder ${holder:-none}, age ${age}s)" >&2
     rm -rf "$lockdir"
     continue
   fi

@@ -196,6 +196,14 @@ def test_grade_postponed_voids_after_two_days():
     )
 
 
+def test_no_void_on_cached_games():
+    games = make_games([("0020000001", 2026, DAY, "BOS", "NYK", None, None)])
+    g = grade_picks([_gpick()], games, empty_players(), date(2026, 12, 30), allow_void=False)
+    assert g[0]["result"] is None
+    missing = make_games([("0020000002", 2026, DAY, "BOS", "NYK", None, None)])
+    assert grade_picks([_gpick()], missing, empty_players(), date(2026, 12, 30), allow_void=False)[0]["result"] is None
+
+
 def test_graded_picks_are_not_regraded():
     done = _gpick(result="loss", actual=1.0, units=-1.0)
     assert grade_picks([done], GAMES, empty_players(), date(2026, 12, 23))[0] == done

@@ -186,8 +186,10 @@ async function renderGameProjections(gameId, container) {
     container.hidden = true;
     return;
   }
-  const proj = props.projections.find((p) => p.game_id === gameId);
-  if (!container.isConnected || !proj || !proj.players.length) {
+  const proj = Array.isArray(props.projections)
+    ? props.projections.find((p) => p && p.game_id === gameId)
+    : null;
+  if (!container.isConnected || !proj || !Array.isArray(proj.players) || !proj.players.length) {
     container.replaceChildren();
     container.hidden = true;
     return;

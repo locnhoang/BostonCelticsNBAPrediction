@@ -461,9 +461,12 @@ def run_update(
     write_json_atomic(data / "pregame_log.json", pregame_log, compact=True)
     if players is not None:
         write_json_atomic(data / "dtd_log.json", dtd_log)
-    if props is not None:
-        _write_props(paths, props, props_log)
     write_json_atomic(data / "league.json", league, compact=True)
+    if props is not None:
+        try:  # never lose the team data over a props write
+            _write_props(paths, props, props_log)
+        except OSError as exc:
+            log.warning("props files not written: %r", exc)
     for retired in ("predictions.json", "history.json"):  # replaced by teams/ and history/
         (data / retired).unlink(missing_ok=True)
     return team_files[TEAM]
@@ -809,13 +812,16 @@ def _props_step(
     generated_at: str,
     props_fetch: PropsFetch | None = None,
     force_train: bool = False,
+    allow_void: bool = True,
 ) -> tuple[dict, list[dict]]:
     """(props.json, props_log.json) for today. Grading problems raise; anything failing after
     grading publishes `available: false` with today's locked picks and the graded log."""
     data = paths.site_data
     props_log = read_json(data / "props_log.json", [])
     _validate("props_log.json", lambda: PropsLog.validate_python(props_log))
-    graded = grade_picks(props_log, games, players if players is not None else empty_players(), today)
+    graded = grade_picks(
+        props_log, games, players if players is not None else empty_players(), today, allow_void
+    )
     locked = [p for p in graded if p["date"] == today.isoformat()]
     fetch = props_fetch or _props_fetcher(False, None)
     enabled: list[str] = []
@@ -880,7 +886,7 @@ def run_props_update(
 
     props, props_log = _props_step(
         paths, today, season, games, players, feats, model, matched, p_dtd, _now(now),
-        props_fetch=_props_fetcher(offline, props_fetch),
+        props_fetch=_props_fetcher(offline, props_fetch), allow_void=False,
     )  # fmt: skip
     _validate_props(props, props_log)
     _write_props(paths, props, props_log)

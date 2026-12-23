@@ -167,13 +167,16 @@ def _actual(row: pd.Series, market: str) -> float:
     return total
 
 
-def _grade_one(pick: dict, games: pd.DataFrame, players: pd.DataFrame, today: date) -> dict:
+def _grade_one(
+    pick: dict, games: pd.DataFrame, players: pd.DataFrame, today: date, allow_void: bool = True
+) -> dict:
     if pick.get("result") is not None:
         return pick
     g = games[games["game_id"] == pick["game_id"]]
     final = bool(len(g)) and bool(g["home_pts"].notna().iloc[0])
     if not final:
-        if today - date.fromisoformat(pick["date"]) >= timedelta(days=PROPS_VOID_AFTER_DAYS):
+        stale = today - date.fromisoformat(pick["date"]) >= timedelta(days=PROPS_VOID_AFTER_DAYS)
+        if allow_void and stale:
             return {**pick, "result": "void", "actual": None, "units": 0.0}
         return pick
     box = players[players["game_id"] == pick["game_id"]]
@@ -194,9 +197,11 @@ def _grade_one(pick: dict, games: pd.DataFrame, players: pd.DataFrame, today: da
 
 
 def grade_picks(
-    log: list[dict], games: pd.DataFrame, players: pd.DataFrame, today: date
+    log: list[dict], games: pd.DataFrame, players: pd.DataFrame, today: date, allow_void: bool = True
 ) -> list[dict]:
-    return [_grade_one(p, games, players, today) for p in log]
+    """allow_void=False for runs on cached games (the 5 PM props run): an unfinished game there may
+    just be missing from a stale cache, and a void is never regraded."""
+    return [_grade_one(p, games, players, today, allow_void) for p in log]
 
 
 def _tally(picks: list[dict]) -> dict:
