@@ -53,6 +53,8 @@ PROPS_H2H_SEASONS = 3  # history vs the opponent: this season and the two before
 PROPS_DEFAULT_H2H_SHRINK = 300.0  # minutes; overridden by the props backtest
 PROPS_H2H_SHRINK_GRID = [100.0, 300.0, 1000.0]
 PROPS_WOWY_MIN_GAMES = 5  # with/without needs this many games each way
+PROPS_DRAWS = 2000  # Monte Carlo draws per player-game
+PROPS_GAME_FACTOR_SHAPE = 25.0  # gamma game factor shared by a player's stats (sd 0.2)
 
 
 @dataclass(frozen=True)

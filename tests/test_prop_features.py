@@ -4,33 +4,22 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from celtics.features.build import build_features
 from celtics.features.props import (
     BASE_STATS,
     MIN_FEATURES,
     RATE_FEATURES,
-    pregame_margins,
     prop_rows,
     team_form,
     upcoming_players,
     with_h2h,
 )
-from tests.synth import make_league, make_players
 
 STAT_COLS = ["min", "pts", "oreb", "dreb", "ast", "fg3m", "stl", "blk"]
 
 
 @pytest.fixture(scope="module")
-def league():  # 2015..2017, 2017 current with 15 completed rounds
-    games = make_league([2015, 2016, 2017], current=2017)
-    players = make_players(games)
-    margins = pregame_margins(build_features(games, players), "ridge")
-    return games, players, margins
-
-
-@pytest.fixture(scope="module")
-def rows(league):
-    return prop_rows(*league)
+def rows(prop_league):
+    return prop_rows(*prop_league)
 
 
 def _rotation(players, team, nxt_id):
@@ -46,8 +35,8 @@ def _rotation(players, team, nxt_id):
     )
 
 
-def test_features_are_point_in_time(league, rows):
-    games, players, margins = league
+def test_features_are_point_in_time(prop_league, rows):
+    games, players, margins = prop_league
     target = rows[rows.season == 2016].iloc[500]
     bumped = players.copy()
     hit = bumped.game_id == target.game_id
@@ -72,8 +61,8 @@ def test_features_are_point_in_time(league, rows):
     assert again["pts"] != target["pts"]  # the target itself did change
 
 
-def test_rows_are_completed_appearances_from_first_props_season(league, rows):
-    games, players, _ = league
+def test_rows_are_completed_appearances_from_first_props_season(prop_league, rows):
+    games, players, _ = prop_league
     played = players[(players["min"] > 0) & (players.season >= 2016)]
     assert len(rows) == len(played)
     assert not rows.duplicated(["game_id", "player_id"]).any()
@@ -100,8 +89,8 @@ def test_starters_and_minutes_features_track_the_roster(rows):
     assert late["b2b"].isin([0, 1]).all()
 
 
-def test_upcoming_rows_have_features_and_no_targets(league):
-    games, players, margins = league
+def test_upcoming_rows_have_features_and_no_targets(prop_league):
+    games, players, margins = prop_league
     nxt = games[games.home_pts.isna()].iloc[0]
     up = pd.concat(
         [
@@ -126,8 +115,8 @@ def test_upcoming_rows_have_features_and_no_targets(league):
     assert (tonight.loc[tonight.team == nxt.home_team, "home"]).all()
 
 
-def test_first_career_game_has_finite_features(league):  # Review Focus 4
-    games, players, margins = league
+def test_first_career_game_has_finite_features(prop_league):  # Review Focus 4
+    games, players, margins = prop_league
     nxt = games[games.home_pts.isna()].iloc[0]
     up = _rotation(players, nxt.home_team, nxt.game_id)
     up = pd.concat(
@@ -154,14 +143,14 @@ def test_with_h2h_shrinks_toward_overall():
     assert with_h2h(rows, 300.0)["h2h_reb"].iloc[0] == 0.0  # rate 0
 
 
-def test_pregame_margins_out_of_sample(league):
-    games, players, margins = league
+def test_pregame_margins_out_of_sample(prop_league):
+    games, players, margins = prop_league
     assert margins[games[games.season == 2015].game_id].isna().all()
     assert margins[games[(games.season == 2016)].game_id].notna().all()
 
 
-def test_team_form_starts_each_season_from_league_average(league):
-    games, _, _ = league
+def test_team_form_starts_each_season_from_league_average(prop_league):
+    games, _, _ = prop_league
     form = team_form(games)
     assert list(form.columns) == ["game_id", "team", "poss_pre", "ortg_pre", "drtg_pre"]
     assert len(form) == 2 * len(games)
@@ -171,8 +160,8 @@ def test_team_form_starts_each_season_from_league_average(league):
     assert opening["ortg_pre"].nunique() == 1 and opening["drtg_pre"].nunique() == 1
 
 
-def test_upcoming_players_uses_rotation_and_injuries(league):
-    games, players, _ = league
+def test_upcoming_players_uses_rotation_and_injuries(prop_league):
+    games, players, _ = prop_league
     nxt = games[games.home_pts.isna()].iloc[0]
     star = int(players.loc[players.team == nxt.home_team, "player_id"].min())
     injuries = pd.DataFrame(
@@ -193,8 +182,8 @@ def test_upcoming_players_uses_rotation_and_injuries(league):
     assert up["p_out"].sum() == 1.0
 
 
-def _tonight(league, p_outs):
-    games, players, margins = league
+def _tonight(prop_league, p_outs):
+    games, players, margins = prop_league
     nxt = games[games.home_pts.isna()].iloc[0]
     up = pd.concat(
         [
@@ -210,20 +199,20 @@ def _tonight(league, p_outs):
     return out[out.game_id == nxt.game_id].set_index("player_id"), home_ids
 
 
-def test_dtd_player_is_not_his_own_missing_teammate(league):
-    with_dtd, ids = _tonight(league, {0: 1.0, 1: 0.5})
-    without, _ = _tonight(league, {0: 1.0})
+def test_dtd_player_is_not_his_own_missing_teammate(prop_league):
+    with_dtd, ids = _tonight(prop_league, {0: 1.0, 1: 0.5})
+    without, _ = _tonight(prop_league, {0: 1.0})
     dtd = ids[1]
     assert with_dtd.loc[dtd, "out_min_share"] == pytest.approx(without.loc[dtd, "out_min_share"])
     assert with_dtd.loc[ids[2], "out_min_share"] > without.loc[ids[2], "out_min_share"]
-    only_dtd, _ = _tonight(league, {1: 0.6})
+    only_dtd, _ = _tonight(prop_league, {1: 0.6})
     assert only_dtd.loc[ids[1], "top_out_name"] is None
     assert only_dtd.loc[ids[1], "out_min_share"] == 0.0
     assert only_dtd.loc[ids[2], "top_out_name"] == only_dtd.loc[ids[1], "player_name"]
 
 
-def test_live_starters_ignore_likely_absentees(league):
-    tonight, ids = _tonight(league, {0: 0.6})
+def test_live_starters_ignore_likely_absentees(prop_league):
+    tonight, ids = _tonight(prop_league, {0: 0.6})
     home = tonight.loc[ids]
     assert home["starter"].sum() == 6  # 5 from the p_out < 0.5 pool, plus the 0.6 star
     assert home.loc[ids[5], "starter"] == 1.0  # the sixth man moves into the top 5
