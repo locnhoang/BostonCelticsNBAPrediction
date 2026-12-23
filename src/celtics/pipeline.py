@@ -1,7 +1,9 @@
 """End-to-end orchestration: data -> features -> model -> simulation -> JSON."""
 
 import logging
+import time
 from datetime import UTC, date, datetime
+from typing import NamedTuple
 
 import pandas as pd
 from pydantic import ValidationError
@@ -15,6 +17,9 @@ from celtics.config import (
     LEAGUE_TRACK_FROM,
     MODEL_NAME,
     N_SIMS,
+    PROPS_DEFAULT_H2H_SHRINK,
+    PROPS_FIRST_SEASON,
+    PROPS_TRACK_FROM,
     RETRAIN_DAYS,
     TEAM,
     TEAM_SD_GRID,
@@ -28,6 +33,16 @@ from celtics.data.parse import empty_players
 from celtics.data.validate import DataValidationError, validate_games, validate_players
 from celtics.evaluate.backtest import season_coverage, walk_forward
 from celtics.evaluate.metrics import calibration_table, summarize
+from celtics.evaluate.props_backtest import (
+    PTS_DISTS,
+    calibration_bins,
+    calibration_probs,
+    choose_pts_dist,
+    choose_rate_kinds,
+    enabled_markets,
+    h2h_search,
+    mae_table,
+)
 from celtics.export.build import (
     history_entry,
     injury_teams,
@@ -51,6 +66,7 @@ from celtics.export.schema import (
     HistoryEntry,
     League,
     PregameLog,
+    PropsBacktest,
     Slate,
     TeamFile,
 )
@@ -60,6 +76,7 @@ from celtics.features.availability import (
     live_avail_and_baselines,
 )
 from celtics.features.build import AVAIL_FEATURES, build_features, current_team_state
+from celtics.features.props import BASE_STATS, pregame_margins, prop_rows
 from celtics.injuries import (
     INJURY_COLUMNS,
     learn_p_dtd,
@@ -74,6 +91,11 @@ from celtics.simulate.season import simulate_season
 from celtics.teams import TEAM_INDEX
 
 log = logging.getLogger(__name__)
+
+PROPS_NOTE = (
+    "There are no historical prop lines, so the pick record starts on launch day ({date}) "
+    "and is never back-filled. The backtest measures projections only."
+)
 
 AVAILABILITY_NOTE = (
     "Backtest uses actual absences from box scores; live predictions use the injury report, "
@@ -422,3 +444,81 @@ def run_backtest(
     BacktestReport.model_validate(report)
     write_json_atomic(paths.site_data / "backtest.json", report)
     return report
+
+
+def _r4(x: float) -> float:
+    return round(float(x), 4)
+
+
+def run_props_backtest(
+    paths: Paths,
+    today: date,
+    offline: bool = False,
+    test_seasons: list[int] = BACKTEST_SEASONS,
+    now: datetime | None = None,
+) -> dict:
+    """Walk-forward props backtest: rate models, h2h shrink, MAE gate, calibration."""
+    start = time.monotonic()
+    games = _load_games(paths, today, offline)
+    validate_games(games, current_season(today), today=today)
+    players = _load_players(paths, today, offline, games)
+    if players is None:
+        raise DataValidationError("the props backtest needs player logs")
+    margins = pregame_margins(build_features(games, players), MODEL_NAME)
+    rows = prop_rows(games, players, margins)
+    log.info("props backtest: %d rows (%.0fs)", len(rows), time.monotonic() - start)
+    test_seasons = list(test_seasons)
+
+    rate_kinds, _ = choose_rate_kinds(rows, test_seasons)
+    log.info("rate models %s (%.0fs)", rate_kinds, time.monotonic() - start)
+    shrink, h2h, preds = h2h_search(rows, test_seasons, rate_kinds)
+    log.info("h2h shrink %s (%.0fs)", shrink, time.monotonic() - start)
+    mae = mae_table(preds[shrink])
+    if any(v["n"] == 0 for v in mae.values()):
+        raise DataValidationError(f"props backtest: no test rows in seasons {test_seasons}")
+    probs = calibration_probs(rows, test_seasons, rate_kinds, shrink, seed=0, pts_dists=PTS_DISTS)
+    pts_bins = {d: calibration_bins(probs[d][probs[d]["stat"] == "pts"]) for d in PTS_DISTS}
+    pts_dist = choose_pts_dist(pts_bins)
+    log.info("pts_dist %s (%.0fs)", pts_dist, time.monotonic() - start)
+
+    report = {
+        "generated_at": _now(now),
+        "test_seasons": test_seasons,
+        "train_from": PROPS_FIRST_SEASON,
+        "rate_models": rate_kinds,
+        "h2h_shrink_minutes": shrink,
+        "h2h": [{"shrink": v["shrink"], "mae": {s: _r4(x) for s, x in v["mae"].items()}} for v in h2h],
+        "mae": {
+            m: {"model": _r4(v["model"]), "last10": _r4(v["last10"]), "season": _r4(v["season"]), "n": v["n"]}
+            for m, v in mae.items()
+        },
+        "enabled_markets": enabled_markets(mae),
+        "calibration": calibration_bins(probs[pts_dist]),
+        "pts_dist": pts_dist,
+        "pts_calibration": pts_bins,
+        "note": PROPS_NOTE.format(date=PROPS_TRACK_FROM),
+    }
+    PropsBacktest.model_validate(report)
+    write_json_atomic(paths.site_data / "props_backtest.json", report)
+    log.info("props backtest done in %.0fs", time.monotonic() - start)
+    return report
+
+
+class PropsConfig(NamedTuple):
+    markets: list[str]
+    rate_kinds: dict[str, str]
+    h2h_shrink: float | None
+    pts_dist: str
+
+
+def read_props_config(paths: Paths) -> PropsConfig:
+    """(enabled markets, rate kinds, h2h shrink, points distribution) from props_backtest.json."""
+    report = read_json(paths.site_data / "props_backtest.json", None)
+    if not report:
+        return PropsConfig([], {s: "gbm" for s in BASE_STATS}, PROPS_DEFAULT_H2H_SHRINK, "normal")
+    return PropsConfig(
+        list(report["enabled_markets"]),
+        dict(report["rate_models"]),
+        report["h2h_shrink_minutes"],
+        report.get("pts_dist", "normal"),
+    )

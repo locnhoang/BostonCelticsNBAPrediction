@@ -193,6 +193,54 @@ class BacktestReport(BaseModel):
     availability_note: str
 
 
+class PropMae(BaseModel):
+    model: float
+    last10: float
+    season: float
+    n: int
+
+
+class PropCalibrationBin(BaseModel):
+    bin_lo: Prob
+    bin_hi: Prob
+    n: int = Field(gt=0)
+    predicted: Prob
+    observed: Prob
+
+
+class PropH2hVariant(BaseModel):
+    shrink: float | None
+    mae: dict[str, float]
+
+
+class PropsBacktest(BaseModel):
+    generated_at: str
+    test_seasons: list[int]
+    train_from: int
+    rate_models: dict[str, Literal["ridge", "gbm"]]
+    h2h_shrink_minutes: float | None
+    h2h: list[PropH2hVariant]
+    mae: dict[str, PropMae]
+    enabled_markets: list[str]
+    calibration: list[PropCalibrationBin]
+    pts_dist: Literal["normal", "nb"] = "normal"
+    pts_calibration: dict[Literal["normal", "nb"], list[PropCalibrationBin]] = {}
+    note: str
+
+    @model_validator(mode="after")
+    def _known_keys(self):
+        from celtics.features.props import BASE_STATS, MARKETS
+
+        if set(self.rate_models) != set(BASE_STATS):
+            raise ValueError("rate_models must have one entry per base stat")
+        if set(self.mae) != set(MARKETS):
+            raise ValueError("mae must have one entry per market")
+        unknown = set(self.enabled_markets) - set(MARKETS)
+        if unknown:
+            raise ValueError(f"unknown enabled markets: {sorted(unknown)}")
+        return self
+
+
 class PregameEntry(BaseModel):
     home_win_prob: Prob | None
     pred_margin: float | None

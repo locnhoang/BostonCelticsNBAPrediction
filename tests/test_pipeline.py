@@ -7,13 +7,29 @@ from pydantic import ValidationError
 
 import celtics.pipeline as pipeline_module
 from celtics.cli import main
-from celtics.config import DEFAULT_TEAM_SD, TRACK_PICKS_FROM, Paths
+from celtics.config import DEFAULT_TEAM_SD, PROPS_DEFAULT_H2H_SHRINK, TRACK_PICKS_FROM, Paths
 from celtics.data.cache import player_season_path, season_path
 from celtics.data.fetch import FetchBlockedError
 from celtics.data.validate import DataValidationError
-from celtics.export.schema import BacktestReport, DtdLog, HistoryEntry, League, Slate, TeamFile
+from celtics.export.schema import (
+    BacktestReport,
+    DtdLog,
+    HistoryEntry,
+    League,
+    PropsBacktest,
+    Slate,
+    TeamFile,
+)
+from celtics.features.props import BASE_STATS, MARKETS
 from celtics.injuries import ESPN_TEAM
-from celtics.pipeline import read_team_sd, run_backtest, run_train, run_update
+from celtics.pipeline import (
+    read_props_config,
+    read_team_sd,
+    run_backtest,
+    run_props_backtest,
+    run_train,
+    run_update,
+)
 from celtics.teams import TEAM_INDEX
 from tests.synth import make_league
 
@@ -38,7 +54,8 @@ def _player_logs(games):
                     {
                         "game_id": g.game_id, "season": g.season, "date": g.date, "team": team,
                         "player_id": TEAM_INDEX[team] * 100 + k, "player_name": _pname(team, k),
-                        "min": 30.0, "pts": 10.0 + 2 * k, "fgm": 4.0, "fga": 9.0, "ftm": 2.0, "fta": 2.0,
+                        "min": 30.0, "pts": 10.0 + 2 * k, "fgm": 4.0, "fga": 9.0, "fg3m": 1.0, "fg3a": 3.0,
+                        "ftm": 2.0, "fta": 2.0,
                         "oreb": 1.0, "dreb": 3.0, "ast": 2.0, "stl": 1.0, "blk": 0.0, "tov": 1.0, "pf": 2.0,
                     }
                 )  # fmt: skip
@@ -566,3 +583,39 @@ def test_legacy_history_merges_with_existing_boston_history(repo):
     dates = [h["date"] for h in _read(repo.site_data / "history" / "BOS.json")]
     assert dates == ["2024-11-05", "2024-11-10", TODAY.isoformat()]
     assert not (repo.site_data / "history.json").exists()
+
+
+def test_read_props_config_defaults(repo):
+    cfg = read_props_config(repo)
+    assert cfg == ([], {s: "gbm" for s in BASE_STATS}, PROPS_DEFAULT_H2H_SHRINK, "normal")
+    assert cfg.pts_dist == "normal" and cfg.markets == []
+
+
+def test_run_props_backtest_writes_valid_file(repo_players, capsys):
+    report = run_props_backtest(repo_players, TODAY, offline=True, test_seasons=[2024])
+    path = repo_players.site_data / "props_backtest.json"
+    assert path.read_text().startswith("{\n")  # indented
+    PropsBacktest.model_validate(json.loads(path.read_text()))
+    assert set(report["rate_models"]) == set(BASE_STATS)
+    assert set(report["mae"]) == set(MARKETS)
+    assert report["pts_dist"] in {"normal", "nb"}
+    assert report["test_seasons"] == [2024] and report["train_from"] == 2016
+    cfg = read_props_config(repo_players)
+    assert cfg.markets == report["enabled_markets"]
+    assert cfg.rate_kinds == report["rate_models"]
+    assert cfg.h2h_shrink == report["h2h_shrink_minutes"]
+    assert cfg.pts_dist == report["pts_dist"]
+
+
+def test_cli_backtest_props_only(repo_players, monkeypatch, capsys):
+    calls = []
+    monkeypatch.setattr("celtics.cli.run_backtest", lambda *a, **k: calls.append("team"))
+    fake = {"mae": {m: {"model": 1.0, "last10": 2.0, "season": 3.0, "n": 5} for m in MARKETS},
+            "enabled_markets": ["pts"], "pts_dist": "normal"}  # fmt: skip
+    monkeypatch.setattr("celtics.cli.run_props_backtest", lambda *a, **k: fake)
+    monkeypatch.chdir(repo_players.root)
+    assert main(["backtest", "--props", "--offline"]) == 0
+    assert calls == []
+    lines = capsys.readouterr().out.splitlines()
+    assert "pts  model=1.00 last10=2.00 season=3.00 ON" in lines
+    assert "reb  model=1.00 last10=2.00 season=3.00 off" in lines

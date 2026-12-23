@@ -1,3 +1,5 @@
+import dataclasses
+
 import numpy as np
 import pytest
 
@@ -96,3 +98,23 @@ def test_save_load_roundtrip(fitted, tmp_path):
     again = load_prop_model(path)
     assert again.trained_on == "2017-01-01"
     assert again.predict(rows).equals(model.predict(rows))
+
+
+def test_pts_nb_draws_match_mean_and_are_right_skewed(fitted):
+    model, rows = fitted
+    assert model.pts_dist == "normal"
+    assert model.dispersion["pts_r"] > 0
+    nb = dataclasses.replace(model, pts_dist="nb")
+    pred = nb.predict(rows)
+    d = simulate_props(nb, rows, 4000, seed=4)
+    assert np.allclose(d["pts"].mean(1), pred["mean_pts"], rtol=0.1, atol=0.5)
+    # a high-variance row: small r makes the negative binomial clearly right-skewed
+    wide = dataclasses.replace(nb, dispersion={**nb.dispersion, "pts_r": 2.0})
+    row = rows.loc[[pred["mean_pts"].idxmax()]]
+    pts = simulate_props(wide, row, 20_000, seed=5)["pts"][0]
+    assert pts.mean() > np.median(pts) + 0.5
+    # "normal" is unchanged by the new field
+    assert np.array_equal(
+        simulate_props(model, rows, 300, seed=6)["pts"],
+        simulate_props(dataclasses.replace(model, pts_dist="normal"), rows, 300, seed=6)["pts"],
+    )

@@ -9,7 +9,7 @@ from celtics.config import N_SIMS, Paths
 from celtics.data.cache import refresh, refresh_players
 from celtics.data.fetch import FetchBlockedError
 from celtics.data.validate import DataValidationError
-from celtics.pipeline import run_backtest, run_train, run_update
+from celtics.pipeline import run_backtest, run_props_backtest, run_train, run_update
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -24,8 +24,11 @@ def _parser() -> argparse.ArgumentParser:
     update.add_argument("--offline", action="store_true", help="use cached data only")
     update.add_argument("--force-train", action="store_true")
     update.add_argument("--sims", type=int, default=N_SIMS)
-    backtest = sub.add_parser("backtest", help="walk-forward backtest -> site/data/backtest.json")
+    backtest = sub.add_parser(
+        "backtest", help="walk-forward backtests -> site/data/backtest.json, props_backtest.json"
+    )
     backtest.add_argument("--offline", action="store_true")
+    backtest.add_argument("--props", action="store_true", help="run only the props backtest")
     return parser
 
 
@@ -52,10 +55,17 @@ def main(argv: list[str] | None = None) -> int:
                 f"playoffs {s['p_playoffs']:.0%}"
             )
         elif args.cmd == "backtest":
-            report = run_backtest(paths, today, offline=args.offline)
-            for name, m in report["models"].items():
-                print(f"{name:10s} log_loss={m['log_loss']:.4f} brier={m['brier']:.4f} acc={m['accuracy']:.3f}")
-            print(f"coverage={report['coverage']} chosen_team_sd={report['chosen_team_sd']}")
+            if not args.props:
+                report = run_backtest(paths, today, offline=args.offline)
+                for name, m in report["models"].items():
+                    print(f"{name:10s} log_loss={m['log_loss']:.4f} brier={m['brier']:.4f} acc={m['accuracy']:.3f}")
+                print(f"coverage={report['coverage']} chosen_team_sd={report['chosen_team_sd']}")
+            props = run_props_backtest(paths, today, offline=args.offline)
+            for market, m in props["mae"].items():
+                on = "ON" if market in props["enabled_markets"] else "off"
+                print(
+                    f"{market:<4} model={m['model']:.2f} last10={m['last10']:.2f} season={m['season']:.2f} {on}"
+                )
     except FetchBlockedError as exc:
         print(f"fetch blocked: {exc}", file=sys.stderr)
         return 2

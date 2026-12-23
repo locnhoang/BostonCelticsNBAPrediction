@@ -55,6 +55,8 @@ PROPS_H2H_SHRINK_GRID = [100.0, 300.0, 1000.0]
 PROPS_WOWY_MIN_GAMES = 5  # with/without needs this many games each way
 PROPS_DRAWS = 2000  # Monte Carlo draws per player-game
 PROPS_GAME_FACTOR_SHAPE = 25.0  # gamma game factor shared by a player's stats (sd 0.2)
+PROPS_CALIBRATION_SAMPLE = 20_000  # backtest test rows simulated for the calibration table
+PROPS_TRACK_FROM = "2027-01-01"  # placeholder: the props pick record's start date (set at launch)
 
 
 @dataclass(frozen=True)

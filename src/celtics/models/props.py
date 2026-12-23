@@ -3,11 +3,13 @@
 A player-game is simulated as minutes (predicted minutes + a residual resampled from
 the training residuals of similar predicted minutes) times a per-minute rate per stat,
 times a gamma game factor shared by all his stats in a draw (so they correlate).
-Counts are negative binomial; points are a rounded normal with sd = c * sqrt(mean).
+Counts are negative binomial; points are a rounded normal with sd = c * sqrt(mean)
+(pts_dist "normal") or, with pts_dist "nb", negative binomial like the counts.
 """
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 import joblib
 import numpy as np
@@ -58,6 +60,7 @@ class PropModel:
     dispersion: dict[str, float]
     h2h_shrink: float | None
     trained_on: str
+    pts_dist: Literal["normal", "nb"] = "normal"
 
     def predict(self, rows: pd.DataFrame) -> pd.DataFrame:
         out = pd.DataFrame(index=rows.index)
@@ -74,7 +77,7 @@ class PropModel:
         return out
 
 
-def _fit_dispersion(stat: str, y: np.ndarray, mean: np.ndarray) -> float:
+def _fit_dispersion(stat: str, y: np.ndarray, mean: np.ndarray, nb: bool = False) -> float:
     """Method of moments on training residuals, given actual minutes.
 
     With g ~ Gamma(k, 1/k) and mean m: for NB, Var = m + m^2 (1 + 1/k)/r + m^2/k;
@@ -82,7 +85,7 @@ def _fit_dispersion(stat: str, y: np.ndarray, mean: np.ndarray) -> float:
     """
     k = PROPS_GAME_FACTOR_SHAPE
     sq = (y - mean) ** 2
-    if stat == "pts":
+    if stat == "pts" and not nb:
         c2 = (sq - mean**2 / k).sum() / max(mean.sum(), 1e-9)
         return float(np.sqrt(max(c2, _MIN_C**2)))
     m2 = max((mean**2).sum(), 1e-9)
@@ -117,6 +120,8 @@ def fit_prop_model(
         rates[stat] = pipe
         mean = minutes_y * np.maximum(pipe.predict(X), 0.0)
         dispersion[stat] = _fit_dispersion(stat, y, mean)
+        if stat == "pts":
+            dispersion["pts_r"] = _fit_dispersion(stat, y, mean, nb=True)
 
     return PropModel(
         minutes=minutes,
@@ -143,12 +148,17 @@ def _simulate_chunk(model, pred, rng, n_draws, out, lo):
     k = PROPS_GAME_FACTOR_SHAPE
     scale = minutes * rng.gamma(k, 1.0 / k, size=(n, n_draws))
     out["min"][lo : lo + n] = minutes
+    pts_nb = getattr(model, "pts_dist", "normal") == "nb"  # models saved before pts_dist
     for stat in BASE_STATS:
         mean = scale * pred[f"rate_pred_{stat}"].to_numpy()[:, None]
-        disp = model.dispersion[stat]
-        if stat == "pts":
+        if stat == "pts" and pts_nb:
+            r = model.dispersion["pts_r"]
+            draws = rng.negative_binomial(r, r / (r + mean))
+        elif stat == "pts":
+            disp = model.dispersion[stat]
             draws = np.rint(np.maximum(0.0, rng.normal(mean, disp * np.sqrt(mean))))
         else:
+            disp = model.dispersion[stat]
             draws = rng.negative_binomial(disp, disp / (disp + mean))
         out[stat][lo : lo + n] = draws
 
