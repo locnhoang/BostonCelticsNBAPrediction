@@ -10,6 +10,29 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# One run at a time: after a long sleep launchd may start the 10:30 and 17:00 jobs together, and
+# they would wipe each other's site/data or collide on index.lock. The second run waits (so the
+# props run still happens after the full run), up to LOCK_WAIT_SECS, then fails.
+lockdir="$(git rev-parse --git-dir)/celtics-update.lock"
+waited=0
+until mkdir "$lockdir" 2>/dev/null; do
+  holder=$(cat "$lockdir/pid" 2>/dev/null || true)
+  if [[ -n "$holder" ]] && ! kill -0 "$holder" 2>/dev/null; then
+    echo "run_update: removing stale lock of dead run $holder" >&2
+    rm -rf "$lockdir"
+    continue
+  fi
+  if (( waited >= ${LOCK_WAIT_SECS:-900} )); then
+    echo "run_update: another update still holds $lockdir after ${waited}s; giving up" >&2
+    exit 1
+  fi
+  (( waited == 0 )) && echo "run_update: another update is running; waiting" >&2
+  sleep 10
+  waited=$((waited + 10))
+done
+echo $$ >"$lockdir/pid"
+trap 'rm -rf "$lockdir"' EXIT
+
 force=0
 props_only=0
 for arg in "$@"; do

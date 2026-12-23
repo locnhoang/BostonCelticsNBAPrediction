@@ -152,9 +152,11 @@ function projCell(s) {
   return s.line == null ? mean : el("span", { class: "proj-cell" }, mean, el("span", { class: "proj-line muted" }, `line ${s.line}`));
 }
 
+const PROJ_MIN_MINUTES = 10; // the game page lists rotation players only
+
 function projTable(abbr, players) {
   const rows = players
-    .filter((p) => p.team === abbr)
+    .filter((p) => p.team === abbr && p.min >= PROJ_MIN_MINUTES)
     .sort((a, b) => b.min - a.min)
     .map((p) => {
       const pra = p.stats.pra ?? null;

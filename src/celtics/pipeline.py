@@ -448,7 +448,11 @@ def run_update(
         _validate(f"history/{team}.json", lambda t=team: [HistoryEntry.model_validate(h) for h in histories[t]])
     _validate("dtd_log.json", lambda: DtdLog.validate_python(dtd_log))
     if props is not None:
-        _validate_props(props, props_log)
+        try:
+            _validate_props(props, props_log)
+        except DataValidationError as exc:  # never blocks the full run: keep the published props files
+            log.warning("props output invalid; props files left as they were: %s", exc)
+            props = props_log = None
 
     for team in TEAM_INDEX:
         write_json_atomic(data / "teams" / f"{team}.json", team_files[team], compact=True)
@@ -728,7 +732,10 @@ def _props_tonight(
     day_games = games[(games["date"].dt.normalize() == pd.Timestamp(today)) & games["home_pts"].isna()]
     feed = fetch(today, paths.props_dir / "espn_athletes.json")
     events = _event_games(feed, day_games)
-    available = any(lines is not None and len(lines) for _, lines in events.values())
+    # lines only count for games still to start: otherwise the site would say "no prop clears the edge"
+    available = any(
+        ev.state == "pre" and lines is not None and len(lines) for ev, lines in events.values()
+    )
     as_of = feed.as_of if feed is not None and available else None
     game_ids = list(day_games["game_id"])
     if not game_ids:
@@ -784,6 +791,11 @@ def _props_tonight(
     return available, as_of, new, _projections(day_games, live, draws, line_at)
 
 
+def _ranked(picks: list[dict]) -> list[dict]:
+    """Tonight's picks for display: best edge first (the log keeps the order picks were shown)."""
+    return sorted(picks, key=lambda p: (-p["edge"], p["key"]))
+
+
 def _props_step(
     paths: Paths,
     today: date,
@@ -816,7 +828,7 @@ def _props_step(
         )  # fmt: skip
         full_log = graded + new
         props = props_file(
-            generated_at, today, as_of, available, enabled, locked + new, projections, full_log,
+            generated_at, today, as_of, available, enabled, _ranked(locked + new), projections, full_log,
             since=PROPS_TRACK_FROM,
         )  # fmt: skip
         PropsFile.model_validate(props)
@@ -824,7 +836,9 @@ def _props_step(
         return props, full_log
     except Exception as exc:  # a props problem never blocks the daily update
         log.warning("props step failed, publishing no new picks: %r", exc, exc_info=True)
-    props = props_file(generated_at, today, None, False, enabled, locked, [], graded, since=PROPS_TRACK_FROM)
+    props = props_file(
+        generated_at, today, None, False, enabled, _ranked(locked), [], graded, since=PROPS_TRACK_FROM
+    )
     return props, graded
 
 

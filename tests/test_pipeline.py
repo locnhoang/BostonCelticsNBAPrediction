@@ -810,14 +810,15 @@ def test_props_only_keeps_locked_picks(repo_players):
     assert len(_props_log(repo_players)) == len(first)
 
 
-def test_props_only_adds_no_picks_for_started_games(repo_players):
+def test_started_games_add_no_picks_and_are_unavailable(repo_players):
     _enable_all_markets(repo_players)
     run_update(
         repo_players, PROPS_DAY, offline=True, n_sims=50,
         props_fetch=lambda d, c: _feed_for(repo_players, state="in"),
     )  # fmt: skip
     props = _props(repo_players)
-    assert props["available"] is True and props["picks"] == []
+    assert props["available"] is False and props["picks"] == []  # lines only for a started game
+    assert props["lines_as_of"] is None and props["projections"]
 
 
 def test_props_only_needs_a_trained_team_model(repo_players):
@@ -861,3 +862,33 @@ def test_cli_update_props_only(repo_players, monkeypatch, capsys):
     monkeypatch.setattr("celtics.cli.run_update", lambda *a, **k: {"picks": [], "available": False})
     assert main(["update", "--props-only"]) == 0
     assert capsys.readouterr().out.strip() == "props: 0 picks (no lines)"
+
+
+def test_picks_ranked_by_edge_locked_first_in_log(repo_players):
+    _enable_all_markets(repo_players)
+    cur = pd.read_parquet(season_path(repo_players.raw_dir, 2024))
+    first = _first_unplayed(repo_players)
+    other = cur[(cur["date"] == pd.Timestamp(PROPS_DAY)) & (cur["game_id"] != first["game_id"])].iloc[0]
+    pid = TEAM_INDEX[other["home_team"]] * 100 + 3
+    locked = {
+        "key": f"2024-11-19:{other['game_id']}:{pid}:reb", "date": "2024-11-19", "game_id": other["game_id"],
+        "player_id": pid, "player_name": _pname(other["home_team"], 3), "team": other["home_team"],
+        "opp": other["away_team"], "home": True, "market": "reb", "side": "over", "line": 3.5, "odds": -110,
+        "p_model": 0.58, "p_implied": 0.52, "edge": 0.06, "ev": 0.1, "proj": 4.0, "why": [],
+        "shown_at": "2024-11-19T15:00:00+00:00", "result": None, "actual": None, "units": None,
+    }  # fmt: skip
+    (repo_players.site_data / "props_log.json").write_text(json.dumps([locked]))
+    run_update(repo_players, PROPS_DAY, props_only=False, offline=True, n_sims=50,
+               props_fetch=lambda d, c: _feed_for(repo_players))  # fmt: skip
+    picks = _props(repo_players)["picks"]
+    assert len(picks) >= 2 and picks[-1]["key"] == locked["key"]
+    assert picks[0]["edge"] >= 0.12
+    assert [p["edge"] for p in picks] == sorted((p["edge"] for p in picks), reverse=True)
+    assert _props_log(repo_players)[0]["key"] == locked["key"]  # the log keeps shown order
+
+
+def test_invalid_props_fallback_does_not_block_update(repo_players, monkeypatch):
+    monkeypatch.setattr("celtics.pipeline.props_file", lambda *a, **k: {"broken": True})
+    run_update(repo_players, PROPS_DAY, offline=True, n_sims=50, props_fetch=lambda d, c: _feed_for(repo_players))
+    assert (repo_players.site_data / "league.json").exists()
+    assert not (repo_players.site_data / "props.json").exists()
