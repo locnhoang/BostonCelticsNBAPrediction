@@ -704,7 +704,7 @@
   "team": "DET",
   "player_id": 1628381,
   "name": "John Collins",
-  "played": null
+  "played": true
  },
  {
   "date": "2026-12-22",
@@ -802,14 +802,14 @@
   "team": "TOR",
   "player_id": 1627751,
   "name": "Jakob Poeltl",
-  "played": null
+  "played": false
  },
  {
   "date": "2026-12-22",
   "team": "WAS",
   "player_id": 1642848,
   "name": "Tre Johnson",
-  "played": null
+  "played": true
  },
  {
   "date": "2026-12-22",
@@ -830,6 +830,34 @@
   "team": "MIN",
   "player_id": 1630545,
   "name": "Terrence Shannon Jr.",
+  "played": null
+ },
+ {
+  "date": "2026-12-22",
+  "team": "IND",
+  "player_id": 1627826,
+  "name": "Ivica Zubac",
+  "played": null
+ },
+ {
+  "date": "2026-12-22",
+  "team": "MEM",
+  "player_id": 1642907,
+  "name": "Cedric Coward",
+  "played": null
+ },
+ {
+  "date": "2026-12-22",
+  "team": "SAC",
+  "player_id": 1641778,
+  "name": "Leaky Black",
+  "played": null
+ },
+ {
+  "date": "2026-12-22",
+  "team": "SAC",
+  "player_id": 1627734,
+  "name": "Domantas Sabonis",
   "played": null
  }
 ]
