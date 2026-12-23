@@ -262,3 +262,85 @@ class DtdCase(BaseModel):
 
 
 DtdLog = TypeAdapter(list[DtdCase])
+
+
+class PropPick(BaseModel):
+    key: str
+    date: str
+    game_id: str
+    player_id: int
+    player_name: str
+    team: str
+    opp: str
+    home: bool
+    market: str
+    side: Literal["over", "under"]
+    line: float
+    odds: int
+    p_model: Prob
+    p_implied: Prob
+    edge: float
+    ev: float
+    proj: float
+    why: list[str]
+    shown_at: str
+    result: Literal["win", "loss", "push", "void"] | None = None
+    actual: float | None = None
+    units: float | None = None
+
+
+PropsLog = TypeAdapter(list[PropPick])
+
+
+class PropsRecord(BaseModel):
+    since: str
+    wins: int = Field(ge=0)
+    losses: int = Field(ge=0)
+    pushes: int = Field(ge=0)
+    voids: int = Field(ge=0)
+    units: float
+
+
+class PropStat(BaseModel):
+    mean: float
+    p10: float
+    p90: float
+    line: float | None
+    p_over: Prob | None
+
+
+class ProjectedPlayer(BaseModel):
+    player_id: int
+    name: str
+    team: str
+    min: float
+    dtd: bool
+    stats: dict[str, PropStat]
+
+
+class GameProjection(BaseModel):
+    game_id: str
+    home: str
+    away: str
+    players: list[ProjectedPlayer]
+
+
+class PropsYesterday(BaseModel):
+    date: str
+    picks: list[PropPick]
+    wins: int = Field(ge=0)
+    losses: int = Field(ge=0)
+    pushes: int = Field(ge=0)
+    units: float
+
+
+class PropsFile(BaseModel):
+    generated_at: str
+    date: str
+    lines_as_of: str | None
+    available: bool
+    enabled_markets: list[str]
+    picks: list[PropPick]
+    projections: list[GameProjection]
+    record: PropsRecord
+    yesterday: PropsYesterday

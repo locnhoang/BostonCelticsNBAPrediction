@@ -88,3 +88,10 @@ def season_label(season: int) -> str:
 
 def current_season(today: date) -> int:
     return today.year if today.month >= 8 else today.year - 1
+
+PROPS_MIN_EDGE = 0.05  # a prop is a pick only if the model beats the no-vig line by this much
+PROPS_MAX_PICKS = 10  # per night
+PROPS_MAX_PER_GAME = 3
+PROPS_MAX_PER_PLAYER = 1
+PROPS_MIN_MINUTES = 20.0  # projected minutes needed to be a candidate
+PROPS_VOID_AFTER_DAYS = 2  # a pick whose game is still not final this long after its date is void
