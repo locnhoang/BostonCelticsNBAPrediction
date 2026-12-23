@@ -690,7 +690,7 @@
   "team": "DAL",
   "player_id": 1630230,
   "name": "Naji Marshall",
-  "played": null
+  "played": true
  },
  {
   "date": "2026-12-22",
@@ -711,14 +711,14 @@
   "team": "GSW",
   "player_id": 1629646,
   "name": "Charles Bassey",
-  "played": null
+  "played": true
  },
  {
   "date": "2026-12-22",
   "team": "GSW",
   "player_id": 1627780,
   "name": "Gary Payton II",
-  "played": null
+  "played": true
  },
  {
   "date": "2026-12-22",
@@ -858,6 +858,153 @@
   "team": "SAC",
   "player_id": 1627734,
   "name": "Domantas Sabonis",
+  "played": null
+ },
+ {
+  "date": "2026-12-23",
+  "team": "BOS",
+  "player_id": 1629674,
+  "name": "Neemias Queta",
+  "played": null
+ },
+ {
+  "date": "2026-12-23",
+  "team": "CHI",
+  "player_id": 1630172,
+  "name": "Patrick Williams",
+  "played": null
+ },
+ {
+  "date": "2026-12-23",
+  "team": "CHI",
+  "player_id": 1642855,
+  "name": "Noa Essengue",
+  "played": null
+ },
+ {
+  "date": "2026-12-23",
+  "team": "CLE",
+  "player_id": 1631212,
+  "name": "Peyton Watson",
+  "played": null
+ },
+ {
+  "date": "2026-12-23",
+  "team": "CLE",
+  "player_id": 1642281,
+  "name": "Jaylon Tyson",
+  "played": null
+ },
+ {
+  "date": "2026-12-23",
+  "team": "GSW",
+  "player_id": 201143,
+  "name": "Al Horford",
+  "played": null
+ },
+ {
+  "date": "2026-12-23",
+  "team": "GSW",
+  "player_id": 201939,
+  "name": "Stephen Curry",
+  "played": null
+ },
+ {
+  "date": "2026-12-23",
+  "team": "HOU",
+  "player_id": 203935,
+  "name": "Marcus Smart",
+  "played": null
+ },
+ {
+  "date": "2026-12-23",
+  "team": "HOU",
+  "player_id": 1631106,
+  "name": "Tari Eason",
+  "played": null
+ },
+ {
+  "date": "2026-12-23",
+  "team": "IND",
+  "player_id": 204456,
+  "name": "T.J. McConnell",
+  "played": null
+ },
+ {
+  "date": "2026-12-23",
+  "team": "IND",
+  "player_id": 1627826,
+  "name": "Ivica Zubac",
+  "played": null
+ },
+ {
+  "date": "2026-12-23",
+  "team": "MEM",
+  "player_id": 1642377,
+  "name": "Jaylen Wells",
+  "played": null
+ },
+ {
+  "date": "2026-12-23",
+  "team": "MEM",
+  "player_id": 1642907,
+  "name": "Cedric Coward",
+  "played": null
+ },
+ {
+  "date": "2026-12-23",
+  "team": "MIL",
+  "player_id": 1643417,
+  "name": "Nate Ament",
+  "played": null
+ },
+ {
+  "date": "2026-12-23",
+  "team": "MIN",
+  "player_id": 1630538,
+  "name": "Bones Hyland",
+  "played": null
+ },
+ {
+  "date": "2026-12-23",
+  "team": "NYK",
+  "player_id": 1628973,
+  "name": "Jalen Brunson",
+  "played": null
+ },
+ {
+  "date": "2026-12-23",
+  "team": "POR",
+  "player_id": 1629057,
+  "name": "Robert Williams III",
+  "played": null
+ },
+ {
+  "date": "2026-12-23",
+  "team": "POR",
+  "player_id": 1629630,
+  "name": "Ja Morant",
+  "played": null
+ },
+ {
+  "date": "2026-12-23",
+  "team": "SAC",
+  "player_id": 1641778,
+  "name": "Leaky Black",
+  "played": null
+ },
+ {
+  "date": "2026-12-23",
+  "team": "SAC",
+  "player_id": 1627734,
+  "name": "Domantas Sabonis",
+  "played": null
+ },
+ {
+  "date": "2026-12-23",
+  "team": "TOR",
+  "player_id": 1627751,
+  "name": "Jakob Poeltl",
   "played": null
  }
 ]
