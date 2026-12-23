@@ -129,6 +129,18 @@
         </details>
       </section>
 
+      <section id="props-backtest" aria-labelledby="h-props-backtest" hidden>
+        <h2 id="h-props-backtest">Player props backtest</h2>
+        <p id="props-note" class="subtitle"></p>
+        <p id="props-mae-sub" class="subtitle"></p>
+        <div id="props-mae" class="table-wrap"></div>
+        <p id="props-rate-models" class="muted props-rate"></p>
+        <h3>Calibration</h3>
+        <p class="subtitle">When the model gives the over X%, does the player go over X% of the time? Points on the diagonal are perfectly calibrated.</p>
+        <div id="chart-props-calibration" class="props-cal"></div>
+        <details><summary>Show as table</summary><div id="table-props-calibration" class="table-wrap"></div></details>
+      </section>
+
       <section aria-labelledby="h-how">
         <h2 id="h-how">How it works</h2>
         <p class="subtitle">A plain-English walkthrough of one prediction.</p>
@@ -147,5 +159,6 @@
   </footer>
   <script src="app.js"></script>
   <script src="home.js"></script>
+  <script src="props.js"></script>
 </body>
 </html>

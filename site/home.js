@@ -234,6 +234,9 @@ function renderGameBody(g, slate, t, view) {
   const drivers = el("div", { id: "game-drivers" });
   const injuries = el("div", { id: "game-injuries" });
   card.append(drivers, injuries);
+  const projections = el("section", { id: "game-projections", hidden: "" });
+  view.append(projections);
+  renderGameProjections(g.game_id, projections);
   guarded("drivers", "game-drivers", () => renderDrivers(g, t, home, drivers));
   guarded("injury report", "game-injuries", () => {
     const inj = g.injuries ?? {};
