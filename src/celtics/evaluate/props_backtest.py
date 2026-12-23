@@ -6,6 +6,7 @@ Test season s trains on PROPS_FIRST_SEASON..s-1. Rows are scored only if the pla
 
 import numpy as np
 import pandas as pd
+from sklearn.linear_model import LogisticRegression
 
 from celtics.config import (
     PROPS_CALIBRATION_SAMPLE,
@@ -15,7 +16,7 @@ from celtics.config import (
     PROPS_H2H_SHRINK_GRID,
 )
 from celtics.features.props import BASE_STATS, MARKETS, with_h2h
-from celtics.models.props import fit_prop_model, simulate_props
+from celtics.models.props import calibrate, fit_prop_model, simulate_props
 
 MIN_EARLIER_GAMES = 3
 CALIBRATION_MIN_N = 200  # bins this large count when choosing the points distribution
@@ -161,8 +162,9 @@ def calibration_probs(
     seed: int = 0,
     pts_dists: tuple[str, ...] = ("normal",),
 ) -> dict[str, pd.DataFrame]:
-    """pts_dist -> one row per (sampled test row, base stat): stat, line (the synthetic line
-    round(avg_l10*2)/2; rows where it is 0 are dropped), p (model P(over)) and over
+    """pts_dist -> one row per (sampled test row, market): season, stat (the market key),
+    line (the synthetic line round(avg_l10*2)/2, with a combo's avg_l10 the sum of its stats';
+    rows where it is 0 are dropped), p (model P(over), pushes excluded) and over
     (1 over, 0 under, NaN push).
 
     One model is fit per test season and simulated once per points distribution."""
@@ -184,17 +186,21 @@ def calibration_probs(
         for dist in pts_dists:
             model.pts_dist = dist
             draws = simulate_props(model, test, PROPS_DRAWS, seed=seed)
-            for stat in BASE_STATS:
-                line = np.round(test[f"avg_l10_{stat}"].to_numpy(dtype=float) * 2) / 2
-                actual = test[stat].to_numpy(dtype=float)
-                p = _p_over_rows(draws[stat], line)
+            for market, stats in MARKETS.items():
+                l10 = sum(test[f"avg_l10_{s}"].to_numpy(dtype=float) for s in stats)
+                line = np.round(l10 * 2) / 2
+                actual = sum(test[s].to_numpy(dtype=float) for s in stats)
+                p = _p_over_rows(draws[market], line)
                 over = np.where(actual > line, 1.0, np.where(actual < line, 0.0, np.nan))
                 keep = line > 0  # a line of 0 has no under: books never post one
-                frame = pd.DataFrame({"stat": stat, "line": line, "p": p, "over": over})
+                frame = pd.DataFrame(
+                    {"season": season, "stat": market, "line": line, "p": p, "over": over}
+                )
                 parts[dist].append(frame[keep])
             del draws
     empty = pd.DataFrame(
         {
+            "season": pd.Series(dtype=int),
             "stat": pd.Series(dtype=str),
             "line": pd.Series(dtype=float),
             "p": pd.Series(dtype=float),
@@ -242,7 +248,11 @@ def calibration(
     pts_dist: str = "normal",
 ) -> list[dict]:
     probs = calibration_probs(rows, test_seasons, rate_kinds, h2h_shrink, seed, (pts_dist,))
-    return calibration_bins(probs[pts_dist])
+    return calibration_bins(base_rows(probs[pts_dist]))
+
+
+def base_rows(probs: pd.DataFrame) -> pd.DataFrame:
+    return probs[probs["stat"].isin(BASE_STATS)]
 
 
 def calibration_error(bins: list[dict], min_n: int = CALIBRATION_MIN_N) -> float:
@@ -258,3 +268,37 @@ def choose_pts_dist(pts_bins: dict[str, list[dict]]) -> str:
     return min(
         PTS_DISTS, key=lambda d: (calibration_error(pts_bins.get(d, [])), PTS_DISTS.index(d))
     )
+
+
+IDENTITY = {"a": 1.0, "b": 0.0}
+_MIN_CAL_ROWS = 100  # a market needs this many non-push rows (of both outcomes) for its own fit
+
+
+def _fit_ab(probs: pd.DataFrame) -> dict[str, float] | None:
+    probs = probs[probs["over"].notna()]
+    y = probs["over"].to_numpy(dtype=int)
+    if len(probs) < _MIN_CAL_ROWS or y.min() == y.max():
+        return None
+    q = np.clip(probs["p"].to_numpy(dtype=float), 1e-4, 1 - 1e-4)
+    x = np.log(q / (1 - q))[:, None]
+    lr = LogisticRegression(C=np.inf).fit(x, y)
+    return {"a": round(float(lr.coef_[0, 0]), 4), "b": round(float(lr.intercept_[0]), 4)}
+
+
+def fit_calibrators(probs: pd.DataFrame) -> dict[str, dict[str, float]]:
+    """(a, b) per market: logistic regression of the synthetic-line outcome on logit(p_over).
+
+    A market with too few rows of its own uses the fit pooled over all base-stat rows,
+    and the identity if even that is impossible."""
+    pooled = _fit_ab(base_rows(probs)) or dict(IDENTITY)
+    return {m: _fit_ab(probs[probs["stat"] == m]) or dict(pooled) for m in MARKETS}
+
+
+def apply_calibrators(
+    probs: pd.DataFrame, calibrators: dict[str, dict[str, float]]
+) -> pd.DataFrame:
+    out = probs.copy()
+    for m, ab in calibrators.items():
+        sel = (out["stat"] == m).to_numpy()
+        out.loc[sel, "p"] = calibrate(out.loc[sel, "p"].to_numpy(), ab["a"], ab["b"])
+    return out

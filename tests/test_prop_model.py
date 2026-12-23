@@ -5,6 +5,7 @@ import pytest
 
 from celtics.features.props import BASE_STATS, MARKETS, prop_rows, with_h2h
 from celtics.models.props import (
+    calibrate,
     draw_summary,
     fit_prop_model,
     load_prop_model,
@@ -118,3 +119,19 @@ def test_pts_nb_draws_match_mean_and_are_right_skewed(fitted):
         simulate_props(model, rows, 300, seed=6)["pts"],
         simulate_props(dataclasses.replace(model, pts_dist="normal"), rows, 300, seed=6)["pts"],
     )
+
+
+def test_calibrate_identity_is_noop():
+    p = np.array([0.0, 0.2, 0.5, 0.73, 1.0])
+    out = calibrate(p, 1.0, 0.0)
+    assert np.allclose(out, np.clip(p, 1e-4, 1 - 1e-4))
+
+
+def test_calibrate_shrinks_toward_half_symmetrically():
+    p = np.array([0.1, 0.3, 0.5, 0.7, 0.9])
+    out = calibrate(p, 0.5, 0.0)
+    assert np.allclose(out, 1 - calibrate(1 - p, 0.5, 0.0))  # under = 1 - over either way
+    assert out[2] == pytest.approx(0.5)
+    assert (np.abs(out - 0.5) < np.abs(p - 0.5) + 1e-12).all()
+    assert out[3] > 0.5 and out[4] > out[3]  # monotone, same side of 0.5
+    assert calibrate(np.array([0.5]), 1.0, 0.4)[0] > 0.5  # b shifts toward over

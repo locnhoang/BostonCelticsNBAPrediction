@@ -191,6 +191,18 @@ def p_over(draws: np.ndarray, line: float) -> np.ndarray:
         return np.where(total > 0, over / np.maximum(total, 1), 0.5)
 
 
+_CAL_EPS = 1e-4
+
+
+def calibrate(p: np.ndarray, a: float, b: float) -> np.ndarray:
+    """Calibrated P(over) = sigmoid(a * logit(p) + b), p clipped to [1e-4, 1 - 1e-4].
+
+    p is the no-push conditional p_over; P(under) is 1 minus the result. (a, b) come from
+    the props backtest; (1, 0) is the identity."""
+    q = np.clip(np.asarray(p, dtype=float), _CAL_EPS, 1.0 - _CAL_EPS)
+    return 1.0 / (1.0 + np.exp(-(a * np.log(q / (1.0 - q)) + b)))
+
+
 def draw_summary(draws: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     p10, p90 = np.percentile(draws, [10, 90], axis=1)
     return draws.mean(axis=1), p10, p90

@@ -9,6 +9,7 @@ from celtics.evaluate.props_backtest import (
     choose_h2h,
     choose_rate_kinds,
     enabled_markets,
+    fit_calibrators,
     mae_table,
     walk_forward_props,
 )
@@ -123,3 +124,33 @@ def test_calibration_skips_zero_lines(rows):
     assert (probs["line"] > 0).all()  # a synthetic line of 0 has no under: not a real market
     sample = rows[rows.season == 2017]
     assert (np.round(sample["avg_l10_blk"] * 2) / 2 == 0).any()  # the case does occur
+
+
+def test_calibration_probs_has_combos_and_seasons(rows):
+    probs = calibration_probs(rows, [2017], RIDGE, 300.0, seed=0)["normal"]
+    assert set(probs["stat"]) == set(MARKETS)
+    assert set(probs["season"]) == {2017}
+    pra = probs[probs["stat"] == "pra"]
+    assert (pra["line"] == pra["line"].round(1)).all() and (pra["line"] * 2 % 1 == 0).all()
+
+
+def test_fit_calibrators_recovers_shrink():
+    rng = np.random.default_rng(0)
+    n = 40_000
+    true = rng.uniform(0.05, 0.95, n)
+    over = (rng.random(n) < true).astype(float)
+    logit = np.log(true / (1 - true))
+    claimed = 1 / (1 + np.exp(-2.0 * logit))  # overconfident model: logit doubled
+    probs = pd.DataFrame({"stat": "pts", "p": claimed, "over": over})
+    probs.loc[:9, "over"] = np.nan  # pushes are ignored
+    cal = fit_calibrators(probs)
+    assert set(cal) == set(MARKETS)
+    assert cal["pts"]["a"] == pytest.approx(0.5, abs=0.05)
+    assert cal["pts"]["b"] == pytest.approx(0.0, abs=0.05)
+    # no rows of their own: base stats and combos fall back to the pooled base-stat fit
+    assert cal["reb"] == cal["pra"] == pytest.approx(cal["pts"])
+
+
+def test_fit_calibrators_identity_without_data():
+    empty = pd.DataFrame({"stat": pd.Series(dtype=str), "p": [], "over": []})
+    assert all(v == {"a": 1.0, "b": 0.0} for v in fit_calibrators(empty).values())

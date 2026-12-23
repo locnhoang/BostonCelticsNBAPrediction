@@ -213,6 +213,26 @@ class PropH2hVariant(BaseModel):
     mae: dict[str, float]
 
 
+class PropCalibrator(BaseModel):
+    a: float
+    b: float
+
+
+class PropCalError(BaseModel):
+    before: float
+    after: float
+
+
+class PropCalibrationHoldout(BaseModel):
+    """Calibrators fit on fit_seasons, scored on eval_seasons (base stats pooled in the bins)."""
+
+    fit_seasons: list[int]
+    eval_seasons: list[int]
+    before: list[PropCalibrationBin]
+    after: list[PropCalibrationBin]
+    error: dict[str, PropCalError]
+
+
 class PropsBacktest(BaseModel):
     generated_at: str
     test_seasons: list[int]
@@ -225,6 +245,8 @@ class PropsBacktest(BaseModel):
     calibration: list[PropCalibrationBin]
     pts_dist: Literal["normal", "nb"] = "normal"
     pts_calibration: dict[Literal["normal", "nb"], list[PropCalibrationBin]] = {}
+    calibrators: dict[str, PropCalibrator]
+    calibration_holdout: PropCalibrationHoldout | None = None
     note: str
 
     @model_validator(mode="after")
@@ -235,6 +257,8 @@ class PropsBacktest(BaseModel):
             raise ValueError("rate_models must have one entry per base stat")
         if set(self.mae) != set(MARKETS):
             raise ValueError("mae must have one entry per market")
+        if set(self.calibrators) != set(MARKETS):
+            raise ValueError("calibrators must have one entry per market")
         unknown = set(self.enabled_markets) - set(MARKETS)
         if unknown:
             raise ValueError(f"unknown enabled markets: {sorted(unknown)}")

@@ -17,6 +17,7 @@ from celtics.config import (
     LEAGUE_TRACK_FROM,
     MODEL_NAME,
     N_SIMS,
+    PROPS_CALIBRATOR_HOLDOUT,
     PROPS_DEFAULT_H2H_SHRINK,
     PROPS_FIRST_SEASON,
     PROPS_TRACK_FROM,
@@ -35,11 +36,15 @@ from celtics.evaluate.backtest import season_coverage, walk_forward
 from celtics.evaluate.metrics import calibration_table, summarize
 from celtics.evaluate.props_backtest import (
     PTS_DISTS,
+    apply_calibrators,
+    base_rows,
     calibration_bins,
+    calibration_error,
     calibration_probs,
     choose_pts_dist,
     choose_rate_kinds,
     enabled_markets,
+    fit_calibrators,
     h2h_search,
     mae_table,
 )
@@ -76,7 +81,7 @@ from celtics.features.availability import (
     live_avail_and_baselines,
 )
 from celtics.features.build import AVAIL_FEATURES, build_features, current_team_state
-from celtics.features.props import BASE_STATS, pregame_margins, prop_rows
+from celtics.features.props import BASE_STATS, MARKETS, pregame_margins, prop_rows
 from celtics.injuries import (
     INJURY_COLUMNS,
     learn_p_dtd,
@@ -480,6 +485,8 @@ def run_props_backtest(
     pts_bins = {d: calibration_bins(probs[d][probs[d]["stat"] == "pts"]) for d in PTS_DISTS}
     pts_dist = choose_pts_dist(pts_bins)
     log.info("pts_dist %s (%.0fs)", pts_dist, time.monotonic() - start)
+    chosen = probs[pts_dist]
+    calibrators = fit_calibrators(chosen)
 
     report = {
         "generated_at": _now(now),
@@ -493,9 +500,11 @@ def run_props_backtest(
             for m, v in mae.items()
         },
         "enabled_markets": enabled_markets(mae),
-        "calibration": calibration_bins(probs[pts_dist]),
+        "calibration": calibration_bins(base_rows(chosen)),
         "pts_dist": pts_dist,
         "pts_calibration": pts_bins,
+        "calibrators": calibrators,
+        "calibration_holdout": _calibration_holdout(chosen, test_seasons),
         "note": PROPS_NOTE.format(date=PROPS_TRACK_FROM),
     }
     PropsBacktest.model_validate(report)
@@ -504,21 +513,52 @@ def run_props_backtest(
     return report
 
 
+def _calibration_holdout(probs, test_seasons: list[int]) -> dict | None:
+    """Fit the calibrators on the earlier test seasons and score them on the last
+    PROPS_CALIBRATOR_HOLDOUT ones (None when there are too few seasons)."""
+    if len(test_seasons) <= PROPS_CALIBRATOR_HOLDOUT:
+        return None
+    fit_s, eval_s = test_seasons[:-PROPS_CALIBRATOR_HOLDOUT], test_seasons[-PROPS_CALIBRATOR_HOLDOUT:]
+    held = probs[probs["season"].isin(eval_s)]
+    after = apply_calibrators(held, fit_calibrators(probs[probs["season"].isin(fit_s)]))
+    error = {
+        m: {
+            "before": _r4(calibration_error(calibration_bins(held[held["stat"] == m]))),
+            "after": _r4(calibration_error(calibration_bins(after[after["stat"] == m]))),
+        }
+        for m in MARKETS
+    }
+    return {
+        "fit_seasons": fit_s,
+        "eval_seasons": eval_s,
+        "before": calibration_bins(base_rows(held)),
+        "after": calibration_bins(base_rows(after)),
+        "error": error,
+    }
+
+
 class PropsConfig(NamedTuple):
     markets: list[str]
     rate_kinds: dict[str, str]
     h2h_shrink: float | None
     pts_dist: str
+    calibrators: dict[str, tuple[float, float]]  # market -> (a, b) for models.props.calibrate
 
 
 def read_props_config(paths: Paths) -> PropsConfig:
-    """(enabled markets, rate kinds, h2h shrink, points distribution) from props_backtest.json."""
-    report = read_json(paths.site_data / "props_backtest.json", None)
+    """(enabled markets, rate kinds, h2h shrink, points distribution, calibrators) from
+    props_backtest.json; calibrators default to the identity (1, 0)."""
+    report = read_json(paths.site_data / "props_backtest.json", None) or {}
+    cal = report.get("calibrators", {})
+    calibrators = {m: (cal[m]["a"], cal[m]["b"]) if m in cal else (1.0, 0.0) for m in MARKETS}
     if not report:
-        return PropsConfig([], {s: "gbm" for s in BASE_STATS}, PROPS_DEFAULT_H2H_SHRINK, "normal")
+        return PropsConfig(
+            [], {s: "gbm" for s in BASE_STATS}, PROPS_DEFAULT_H2H_SHRINK, "normal", calibrators
+        )
     return PropsConfig(
         list(report["enabled_markets"]),
         dict(report["rate_models"]),
         report["h2h_shrink_minutes"],
         report.get("pts_dist", "normal"),
+        calibrators,
     )

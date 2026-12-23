@@ -262,7 +262,8 @@ def test_props_file_validates():
         dict(game_id="G", home="BOS", away="NYK", players=[dict(
             player_id=1, name="P", team="BOS", min=30.0, dtd=False,
             stats={"pts": dict(mean=20.0, p10=10.0, p90=30.0, line=20.5, p_over=0.45),
-                   "ast": dict(mean=3.0, p10=1.0, p90=5.0, line=None, p_over=None)})])], [p])  # fmt: skip
+                   "ast": dict(mean=3.0, p10=1.0, p90=5.0, line=None, p_over=None)})])], [p],
+                   since="2026-12-01")  # fmt: skip
     parsed = PropsFile.model_validate(f)
     assert parsed.yesterday.wins == 1 and parsed.record.wins == 1
     PropsLog.validate_python([p, _pick()])

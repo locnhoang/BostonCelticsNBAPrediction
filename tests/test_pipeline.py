@@ -587,8 +587,9 @@ def test_legacy_history_merges_with_existing_boston_history(repo):
 
 def test_read_props_config_defaults(repo):
     cfg = read_props_config(repo)
-    assert cfg == ([], {s: "gbm" for s in BASE_STATS}, PROPS_DEFAULT_H2H_SHRINK, "normal")
-    assert cfg.pts_dist == "normal" and cfg.markets == []
+    identity = {m: (1.0, 0.0) for m in MARKETS}
+    assert cfg == ([], {s: "gbm" for s in BASE_STATS}, PROPS_DEFAULT_H2H_SHRINK, "normal", identity)
+    assert cfg.pts_dist == "normal" and cfg.markets == [] and cfg.calibrators == identity
 
 
 def test_run_props_backtest_writes_valid_file(repo_players, capsys):
@@ -605,6 +606,8 @@ def test_run_props_backtest_writes_valid_file(repo_players, capsys):
     assert cfg.rate_kinds == report["rate_models"]
     assert cfg.h2h_shrink == report["h2h_shrink_minutes"]
     assert cfg.pts_dist == report["pts_dist"]
+    assert set(report["calibrators"]) == set(MARKETS)
+    assert cfg.calibrators == {m: (v["a"], v["b"]) for m, v in report["calibrators"].items()}
 
 
 def test_cli_backtest_props_only(repo_players, monkeypatch, capsys):
@@ -619,3 +622,21 @@ def test_cli_backtest_props_only(repo_players, monkeypatch, capsys):
     lines = capsys.readouterr().out.splitlines()
     assert "pts  model=1.00 last10=2.00 season=3.00 ON" in lines
     assert "reb  model=1.00 last10=2.00 season=3.00 off" in lines
+
+
+def test_calibration_holdout_fits_early_seasons_scores_late():
+    import numpy as np
+
+    rng = np.random.default_rng(1)
+    n = 5000
+    true = rng.uniform(0.1, 0.9, n)
+    claimed = 1 / (1 + np.exp(-2.0 * np.log(true / (1 - true))))  # overconfident
+    probs = pd.DataFrame(
+        {"season": rng.choice([2018, 2019, 2020, 2021, 2022], n), "stat": "reb",
+         "p": claimed, "over": (rng.random(n) < true).astype(float)}
+    )  # fmt: skip
+    out = pipeline_module._calibration_holdout(probs, [2018, 2019, 2020, 2021, 2022])
+    assert out["fit_seasons"] == [2018, 2019] and out["eval_seasons"] == [2020, 2021, 2022]
+    assert sum(b["n"] for b in out["before"]) == (probs["season"] >= 2020).sum()
+    assert out["error"]["reb"]["after"] < out["error"]["reb"]["before"]
+    assert pipeline_module._calibration_holdout(probs, [2020, 2021, 2022]) is None
