@@ -837,7 +837,10 @@ function viewFailed(name, err) {
 // Nav bar
 
 // Fixed tabs around the followed teams. A new page is one entry here plus a registerView call.
-const NAV_LEAD = [{ view: "home", label: "Home", href: "#/" }];
+const NAV_LEAD = [
+  { view: "home", label: "Home", href: "#/" },
+  { view: "props", label: "Player Props", href: "#/props" },
+];
 const NAV_TRAIL = [{ view: "about", label: "About", href: "#/about" }];
 
 function navTab(href, current, ...children) {
@@ -989,6 +992,7 @@ async function renderAbout(_arg, t) {
     return null;
   });
   guarded("backtest", "models", () => renderBacktest(backtest, t));
+  await renderPropsBacktest(t);
   // "How it works" walks through the Celtics' next game.
   let example = null;
   try {

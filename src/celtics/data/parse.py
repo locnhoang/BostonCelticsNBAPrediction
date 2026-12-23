@@ -127,9 +127,9 @@ def merge_schedule_results(schedule: pd.DataFrame, results: pd.DataFrame) -> pd.
 
 PLAYER_COLUMNS = [
     "game_id", "season", "date", "team", "player_id", "player_name",
-    "min", "pts", "fgm", "fga", "ftm", "fta", "oreb", "dreb", "ast", "stl", "blk", "tov", "pf",
+    "min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "oreb", "dreb", "ast", "stl", "blk", "tov", "pf",
 ]  # fmt: skip
-_PLAYER_STATS = ["pts", "fgm", "fga", "ftm", "fta", "oreb", "dreb", "ast", "stl", "blk", "tov", "pf"]
+_PLAYER_STATS = ["pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "oreb", "dreb", "ast", "stl", "blk", "tov", "pf"]
 
 
 def empty_players() -> pd.DataFrame:

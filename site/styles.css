@@ -304,3 +304,46 @@ footer a { color: var(--text-secondary); }
 .follow { font: inherit; font-size: 14px; margin-top: var(--s2); padding: var(--s1) var(--s3); border-radius: 999px; cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--text-secondary); }
 .follow[aria-pressed="true"] { background: var(--accent-soft); color: var(--text); border-color: var(--accent); }
 .follow:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* player props */
+.props-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--s2) var(--s4); margin-bottom: var(--s2); }
+.props-title .view-title { margin: 0; }
+.props-record { text-align: right; }
+.props-record-line { font-weight: 650; font-variant-numeric: tabular-nums; }
+.props-record-since { font-size: 12px; }
+@media (max-width: 559px) { .props-record { text-align: left; } }
+.props-note { margin: 0 0 var(--s1); }
+.props-empty { margin: 0; }
+.prop-list, .prop-graded-list { list-style: none; margin: 0; padding: 0; }
+.prop-pick { display: flex; gap: var(--s3); padding: var(--s3) 0; border-bottom: 1px solid var(--grid); }
+.prop-pick:first-child { padding-top: 0; }
+.prop-pick:last-child { border-bottom: 0; padding-bottom: 0; }
+.prop-rank { flex: none; width: 1.5em; text-align: right; color: var(--muted); font-weight: 650; font-variant-numeric: tabular-nums; }
+.prop-body { flex: 1; min-width: 0; }
+.prop-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s4); }
+.prop-player { flex: 1 1 240px; }
+.prop-bet { font-weight: 700; color: var(--accent); }
+.prop-odds { min-width: 3.5em; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+.prop-nums { font-size: 14px; color: var(--text-secondary); font-variant-numeric: tabular-nums; margin-top: 2px; }
+.prop-why { margin-top: 2px; }
+.prop-graded { display: flex; gap: var(--s2); align-items: baseline; padding: var(--s2) 0; border-bottom: 1px solid var(--grid); font-size: 14px; }
+.prop-graded:last-child { border-bottom: 0; }
+.prop-graded > :first-child { flex: none; width: 3.5em; }
+#props-yesterday .slate-head { margin-top: 0; }
+
+/* game page: player projections */
+.proj-team h4 { margin: var(--s4) 0 var(--s2); font-size: 16px; }
+.proj-team table { table-layout: fixed; min-width: 640px; }
+.proj-team th:first-child { width: 28%; }
+.proj-team td:first-child { overflow: hidden; text-overflow: ellipsis; }
+.proj-name { display: inline-flex; align-items: center; gap: var(--s2); }
+.proj-cell { display: inline-flex; flex-direction: column; line-height: 1.25; }
+.proj-line { font-size: 11px; }
+
+/* about: props calibration */
+.props-cal { display: flex; flex-wrap: wrap; gap: var(--s4); }
+.props-cal-fig { margin: 0; max-width: 380px; }
+.props-cal-fig svg { max-width: 100%; height: auto; }
+.props-cal-fig figcaption { margin-top: var(--s1); }
+.key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: baseline; }
+.props-rate { margin-top: var(--s2); }

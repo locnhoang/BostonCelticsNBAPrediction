@@ -4,11 +4,13 @@ import pytest
 
 from celtics.data.parse import (
     GAME_COLUMNS,
+    PLAYER_COLUMNS,
     gamelog_to_games,
     merge_schedule_results,
+    playerlog_to_frame,
     schedule_to_games,
 )
-from tests.factories import gamelog_rows, schedule_payload
+from tests.factories import gamelog_rows, player_rows, schedule_payload
 
 
 def test_gamelog_to_games_pairs_home_and_away():
@@ -128,3 +130,10 @@ def test_merge_raises_when_teams_do_not_match():
     )
     with pytest.raises(ValueError, match="0022500147"):
         merge_schedule_results(sched, results)
+
+
+def test_playerlog_has_threes():
+    raw = pd.DataFrame([player_rows("0022500001", "2025-10-21", "BOS", 1, "A B", 30, pts=12, fg3m=2, fg3a=5)])
+    out = playerlog_to_frame(raw, 2025)
+    assert out.columns.tolist() == PLAYER_COLUMNS
+    assert out.loc[0, "fg3m"] == 2.0 and out.loc[0, "fg3a"] == 5.0

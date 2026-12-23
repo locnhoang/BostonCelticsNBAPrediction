@@ -193,6 +193,78 @@ class BacktestReport(BaseModel):
     availability_note: str
 
 
+class PropMae(BaseModel):
+    model: float
+    last10: float
+    season: float
+    n: int
+
+
+class PropCalibrationBin(BaseModel):
+    bin_lo: Prob
+    bin_hi: Prob
+    n: int = Field(gt=0)
+    predicted: Prob
+    observed: Prob
+
+
+class PropH2hVariant(BaseModel):
+    shrink: float | None
+    mae: dict[str, float]
+
+
+class PropCalibrator(BaseModel):
+    a: float
+    b: float
+
+
+class PropCalError(BaseModel):
+    before: float
+    after: float
+
+
+class PropCalibrationHoldout(BaseModel):
+    """Calibrators fit on fit_seasons, scored on eval_seasons (base stats pooled in the bins)."""
+
+    fit_seasons: list[int]
+    eval_seasons: list[int]
+    before: list[PropCalibrationBin]
+    after: list[PropCalibrationBin]
+    error: dict[str, PropCalError]
+
+
+class PropsBacktest(BaseModel):
+    generated_at: str
+    test_seasons: list[int]
+    train_from: int
+    rate_models: dict[str, Literal["ridge", "gbm"]]
+    h2h_shrink_minutes: float | None
+    h2h: list[PropH2hVariant]
+    mae: dict[str, PropMae]
+    enabled_markets: list[str]
+    calibration: list[PropCalibrationBin]
+    pts_dist: Literal["normal", "nb"] = "normal"
+    pts_calibration: dict[Literal["normal", "nb"], list[PropCalibrationBin]] = {}
+    calibrators: dict[str, PropCalibrator]
+    calibration_holdout: PropCalibrationHoldout | None = None
+    note: str
+
+    @model_validator(mode="after")
+    def _known_keys(self):
+        from celtics.features.props import BASE_STATS, MARKETS
+
+        if set(self.rate_models) != set(BASE_STATS):
+            raise ValueError("rate_models must have one entry per base stat")
+        if set(self.mae) != set(MARKETS):
+            raise ValueError("mae must have one entry per market")
+        if set(self.calibrators) != set(MARKETS):
+            raise ValueError("calibrators must have one entry per market")
+        unknown = set(self.enabled_markets) - set(MARKETS)
+        if unknown:
+            raise ValueError(f"unknown enabled markets: {sorted(unknown)}")
+        return self
+
+
 class PregameEntry(BaseModel):
     home_win_prob: Prob | None
     pred_margin: float | None
@@ -262,3 +334,85 @@ class DtdCase(BaseModel):
 
 
 DtdLog = TypeAdapter(list[DtdCase])
+
+
+class PropPick(BaseModel):
+    key: str
+    date: str
+    game_id: str
+    player_id: int
+    player_name: str
+    team: str
+    opp: str
+    home: bool
+    market: str
+    side: Literal["over", "under"]
+    line: float
+    odds: int
+    p_model: Prob
+    p_implied: Prob
+    edge: float
+    ev: float
+    proj: float
+    why: list[str]
+    shown_at: str
+    result: Literal["win", "loss", "push", "void"] | None = None
+    actual: float | None = None
+    units: float | None = None
+
+
+PropsLog = TypeAdapter(list[PropPick])
+
+
+class PropsRecord(BaseModel):
+    since: str
+    wins: int = Field(ge=0)
+    losses: int = Field(ge=0)
+    pushes: int = Field(ge=0)
+    voids: int = Field(ge=0)
+    units: float
+
+
+class PropStat(BaseModel):
+    mean: float
+    p10: float
+    p90: float
+    line: float | None
+    p_over: Prob | None
+
+
+class ProjectedPlayer(BaseModel):
+    player_id: int
+    name: str
+    team: str
+    min: float
+    dtd: bool
+    stats: dict[str, PropStat]
+
+
+class GameProjection(BaseModel):
+    game_id: str
+    home: str
+    away: str
+    players: list[ProjectedPlayer]
+
+
+class PropsYesterday(BaseModel):
+    date: str
+    picks: list[PropPick]
+    wins: int = Field(ge=0)
+    losses: int = Field(ge=0)
+    pushes: int = Field(ge=0)
+    units: float
+
+
+class PropsFile(BaseModel):
+    generated_at: str
+    date: str
+    lines_as_of: str | None
+    available: bool
+    enabled_markets: list[str]
+    picks: list[PropPick]
+    projections: list[GameProjection]
+    record: PropsRecord
+    yesterday: PropsYesterday

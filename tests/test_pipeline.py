@@ -7,13 +7,37 @@ from pydantic import ValidationError
 
 import celtics.pipeline as pipeline_module
 from celtics.cli import main
-from celtics.config import DEFAULT_TEAM_SD, TRACK_PICKS_FROM, Paths
+from celtics.config import (
+    DEFAULT_TEAM_SD,
+    PROPS_DEFAULT_H2H_SHRINK,
+    PROPS_TRACK_FROM,
+    TRACK_PICKS_FROM,
+    Paths,
+)
 from celtics.data.cache import player_season_path, season_path
 from celtics.data.fetch import FetchBlockedError
 from celtics.data.validate import DataValidationError
-from celtics.export.schema import BacktestReport, DtdLog, HistoryEntry, League, Slate, TeamFile
+from celtics.export.schema import (
+    BacktestReport,
+    DtdLog,
+    HistoryEntry,
+    League,
+    PropsBacktest,
+    PropsFile,
+    PropsLog,
+    Slate,
+    TeamFile,
+)
+from celtics.features.props import BASE_STATS, MARKETS
 from celtics.injuries import ESPN_TEAM
-from celtics.pipeline import read_team_sd, run_backtest, run_train, run_update
+from celtics.pipeline import (
+    read_props_config,
+    read_team_sd,
+    run_backtest,
+    run_props_backtest,
+    run_train,
+    run_update,
+)
 from celtics.teams import TEAM_INDEX
 from tests.synth import make_league
 
@@ -38,7 +62,8 @@ def _player_logs(games):
                     {
                         "game_id": g.game_id, "season": g.season, "date": g.date, "team": team,
                         "player_id": TEAM_INDEX[team] * 100 + k, "player_name": _pname(team, k),
-                        "min": 30.0, "pts": 10.0 + 2 * k, "fgm": 4.0, "fga": 9.0, "ftm": 2.0, "fta": 2.0,
+                        "min": 30.0, "pts": 10.0 + 2 * k, "fgm": 4.0, "fga": 9.0, "fg3m": 1.0, "fg3a": 3.0,
+                        "ftm": 2.0, "fta": 2.0,
                         "oreb": 1.0, "dreb": 3.0, "ast": 2.0, "stl": 1.0, "blk": 0.0, "tov": 1.0, "pf": 2.0,
                     }
                 )  # fmt: skip
@@ -566,3 +591,304 @@ def test_legacy_history_merges_with_existing_boston_history(repo):
     dates = [h["date"] for h in _read(repo.site_data / "history" / "BOS.json")]
     assert dates == ["2024-11-05", "2024-11-10", TODAY.isoformat()]
     assert not (repo.site_data / "history.json").exists()
+
+
+def test_read_props_config_defaults(repo):
+    cfg = read_props_config(repo)
+    identity = {m: (1.0, 0.0) for m in MARKETS}
+    assert cfg == ([], {s: "gbm" for s in BASE_STATS}, PROPS_DEFAULT_H2H_SHRINK, "normal", identity)
+    assert cfg.pts_dist == "normal" and cfg.markets == [] and cfg.calibrators == identity
+
+
+def test_run_props_backtest_writes_valid_file(repo_players, capsys):
+    report = run_props_backtest(repo_players, TODAY, offline=True, test_seasons=[2024])
+    path = repo_players.site_data / "props_backtest.json"
+    assert path.read_text().startswith("{\n")  # indented
+    PropsBacktest.model_validate(json.loads(path.read_text()))
+    assert set(report["rate_models"]) == set(BASE_STATS)
+    assert set(report["mae"]) == set(MARKETS)
+    assert report["pts_dist"] in {"normal", "nb"}
+    assert report["test_seasons"] == [2024] and report["train_from"] == 2016
+    cfg = read_props_config(repo_players)
+    assert cfg.markets == report["enabled_markets"]
+    assert cfg.rate_kinds == report["rate_models"]
+    assert cfg.h2h_shrink == report["h2h_shrink_minutes"]
+    assert cfg.pts_dist == report["pts_dist"]
+    assert set(report["calibrators"]) == set(MARKETS)
+    assert cfg.calibrators == {m: (v["a"], v["b"]) for m, v in report["calibrators"].items()}
+
+
+def test_cli_backtest_props_only(repo_players, monkeypatch, capsys):
+    calls = []
+    monkeypatch.setattr("celtics.cli.run_backtest", lambda *a, **k: calls.append("team"))
+    fake = {"mae": {m: {"model": 1.0, "last10": 2.0, "season": 3.0, "n": 5} for m in MARKETS},
+            "enabled_markets": ["pts"], "pts_dist": "normal"}  # fmt: skip
+    monkeypatch.setattr("celtics.cli.run_props_backtest", lambda *a, **k: fake)
+    monkeypatch.chdir(repo_players.root)
+    assert main(["backtest", "--props", "--offline"]) == 0
+    assert calls == []
+    lines = capsys.readouterr().out.splitlines()
+    assert "pts  model=1.00 last10=2.00 season=3.00 ON" in lines
+    assert "reb  model=1.00 last10=2.00 season=3.00 off" in lines
+
+
+def test_calibration_holdout_fits_early_seasons_scores_late():
+    import numpy as np
+
+    rng = np.random.default_rng(1)
+    n = 5000
+    true = rng.uniform(0.1, 0.9, n)
+    claimed = 1 / (1 + np.exp(-2.0 * np.log(true / (1 - true))))  # overconfident
+    probs = pd.DataFrame(
+        {"season": rng.choice([2018, 2019, 2020, 2021, 2022], n), "stat": "reb",
+         "p": claimed, "over": (rng.random(n) < true).astype(float)}
+    )  # fmt: skip
+    out = pipeline_module._calibration_holdout(probs, [2018, 2019, 2020, 2021, 2022])
+    assert out["fit_seasons"] == [2018, 2019] and out["eval_seasons"] == [2020, 2021, 2022]
+    assert sum(b["n"] for b in out["before"]) == (probs["season"] >= 2020).sum()
+    assert out["error"]["reb"]["after"] < out["error"]["reb"]["before"]
+    assert pipeline_module._calibration_holdout(probs, [2020, 2021, 2022]) is None
+
+
+# --- player props: daily step, --props-only ------------------------------------------------
+
+PROPS_DAY = date(2024, 11, 19)  # the first unplayed synthetic round
+
+
+def _first_unplayed(repo):
+    cur = pd.read_parquet(season_path(repo.raw_dir, 2024))
+    return cur[cur["home_pts"].isna()].sort_values(["date", "game_id"]).iloc[0]
+
+
+def _feed_for(repo, lines_ok=True, odds=(-110, -110), state="pre"):
+    """One ESPN event for the first unplayed game; pts lines (10.5) for two of its home players."""
+    from celtics.data.espn_props import LINE_COLUMNS, EspnEvent, PropsFeed
+
+    g = _first_unplayed(repo)
+    event = EspnEvent("401", g["home_team"], g["away_team"], state, "2024-11-20T00:30Z")
+    names = {f"a{k}": _pname(g["home_team"], k) for k in (5, 6)}
+    lines = pd.DataFrame(
+        [[a, "pts", 10.5, odds[0], odds[1], "2024-11-19T21:00Z"] for a in names], columns=LINE_COLUMNS
+    )
+    return PropsFeed([event], {"401": lines} if lines_ok else {}, "2024-11-19T21:00Z", names)
+
+
+def _enable_all_markets(repo):
+    report = {
+        "enabled_markets": list(MARKETS),
+        "rate_models": {s: "ridge" for s in BASE_STATS},
+        "h2h_shrink_minutes": PROPS_DEFAULT_H2H_SHRINK,
+        "pts_dist": "normal",
+        "calibrators": {m: {"a": 1.0, "b": 0.0} for m in MARKETS},
+    }
+    repo.site_data.mkdir(parents=True, exist_ok=True)
+    (repo.site_data / "props_backtest.json").write_text(json.dumps(report))
+
+
+def _props(repo):
+    return _read(repo.site_data / "props.json")
+
+
+def _props_log(repo):
+    return _read(repo.site_data / "props_log.json")
+
+
+def test_full_update_writes_props(repo_players):
+    _enable_all_markets(repo_players)
+    run_update(repo_players, PROPS_DAY, offline=True, n_sims=50, props_fetch=lambda d, c: _feed_for(repo_players))
+    props = _props(repo_players)
+    PropsFile.model_validate(props)
+    PropsLog.validate_python(_props_log(repo_players))
+    assert "\n" not in (repo_players.site_data / "props.json").read_text()  # compact
+    assert (repo_players.site_data / "props_log.json").read_text().startswith("[\n")  # indented
+    assert props["available"] is True and props["projections"]
+    assert props["lines_as_of"] == "2024-11-19T21:00Z"
+    g = _first_unplayed(repo_players)
+    cur = pd.read_parquet(season_path(repo_players.raw_dir, 2024))
+    assert {p["game_id"] for p in props["projections"]} == set(cur.loc[cur["date"] == pd.Timestamp(PROPS_DAY), "game_id"])
+    game = next(p for p in props["projections"] if p["game_id"] == g["game_id"])
+    assert set(game["players"][0]["stats"]) == set(MARKETS)
+    lined = [pl["stats"]["pts"] for pl in game["players"] if pl["stats"]["pts"]["line"] is not None]
+    assert len(lined) == 2 and all(s["line"] == 10.5 and s["p_over"] is not None for s in lined)
+    assert props["picks"], "two strongly-over lines at -110 should become picks"
+    assert all(p["key"] in {q["key"] for q in _props_log(repo_players)} for p in props["picks"])
+    assert all(p["date"] == "2024-11-19" and p["shown_at"] == props["generated_at"] for p in props["picks"])
+    assert props["record"]["since"] == PROPS_TRACK_FROM
+    assert (repo_players.model_dir / "props.joblib").exists()
+
+
+def test_feed_failure_still_publishes(repo_players):
+    _enable_all_markets(repo_players)
+    run_update(repo_players, PROPS_DAY, offline=True, n_sims=50, props_fetch=lambda *a, **k: None)
+    props = _props(repo_players)
+    assert props["available"] is False and props["picks"] == []
+    assert props["projections"], "projections are built without lines"
+    assert (repo_players.site_data / "league.json").exists()
+
+
+def test_feed_without_lines_is_unavailable(repo_players):
+    _enable_all_markets(repo_players)
+    run_update(
+        repo_players, PROPS_DAY, offline=True, n_sims=50,
+        props_fetch=lambda d, c: _feed_for(repo_players, lines_ok=False),
+    )  # fmt: skip
+    props = _props(repo_players)
+    assert props["available"] is False and props["picks"] == [] and props["projections"]
+
+
+def test_props_exception_does_not_block_update(repo_players, monkeypatch):
+    def boom(*a, **k):
+        raise RuntimeError("props bug")
+
+    monkeypatch.setattr("celtics.pipeline.upcoming_players", boom)
+    run_update(repo_players, PROPS_DAY, offline=True, n_sims=50, props_fetch=lambda d, c: _feed_for(repo_players))
+    props = _props(repo_players)
+    assert props["available"] is False and props["projections"] == []
+    assert (repo_players.site_data / "league.json").exists()
+
+
+def test_props_exception_keeps_locked_picks(repo_players, monkeypatch):
+    _enable_all_markets(repo_players)
+    run_update(repo_players, PROPS_DAY, offline=True, n_sims=50, props_fetch=lambda d, c: _feed_for(repo_players))
+    first = _props(repo_players)["picks"]
+    assert first
+    monkeypatch.setattr("celtics.pipeline.upcoming_players", lambda *a, **k: 1 / 0)
+    run_update(repo_players, PROPS_DAY, props_only=True, props_fetch=lambda d, c: _feed_for(repo_players))
+    props = _props(repo_players)
+    assert props["available"] is False and props["picks"] == first
+    assert [p["key"] for p in _props_log(repo_players)] == [p["key"] for p in first]
+
+
+def test_offline_default_fetches_no_props(repo_players, monkeypatch):
+    monkeypatch.setattr("celtics.pipeline.fetch_props_feed", lambda *a, **k: pytest.fail("fetched offline"))
+    run_update(repo_players, TODAY, offline=True, n_sims=50)  # no games today: cheap
+    assert _props(repo_players)["available"] is False
+
+
+def test_update_without_player_logs_publishes_empty_props(repo):
+    run_update(repo, TODAY, offline=True, n_sims=50)
+    props = _props(repo)
+    PropsFile.model_validate(props)
+    assert props["available"] is False and props["projections"] == [] and props["picks"] == []
+
+
+def test_props_only_does_not_touch_season_files(repo_players, monkeypatch):
+    _enable_all_markets(repo_players)
+    feed = lambda d, c: _feed_for(repo_players)  # noqa: E731
+    run_update(repo_players, PROPS_DAY, offline=True, n_sims=50, props_fetch=feed)
+    before = {
+        p: p.read_bytes()
+        for p in repo_players.site_data.rglob("*.json")
+        if p.name not in ("props.json", "props_log.json")
+    }
+
+    def refetched(*a, **k):
+        raise AssertionError("refetched")
+
+    monkeypatch.setattr("celtics.pipeline.refresh", refetched)
+    monkeypatch.setattr("celtics.pipeline.refresh_players", refetched)
+    monkeypatch.setattr("celtics.pipeline.simulate_season", refetched)
+    props = run_update(repo_players, PROPS_DAY, props_only=True, props_fetch=feed)
+    assert {p: p.read_bytes() for p in before} == before
+    assert props == _props(repo_players)
+    PropsFile.model_validate(props)
+
+
+def test_props_only_keeps_locked_picks(repo_players):
+    _enable_all_markets(repo_players)
+    run_update(repo_players, PROPS_DAY, offline=True, n_sims=50, props_fetch=lambda d, c: _feed_for(repo_players))
+    first = _props(repo_players)["picks"]
+    assert first
+    run_update(
+        repo_players, PROPS_DAY, props_only=True,
+        props_fetch=lambda d, c: _feed_for(repo_players, odds=(-150, +120)),
+    )  # fmt: skip
+    second = _props(repo_players)["picks"]
+    assert [(p["key"], p["odds"], p["line"], p["side"]) for p in second] == [
+        (p["key"], p["odds"], p["line"], p["side"]) for p in first
+    ]
+    assert len(_props_log(repo_players)) == len(first)
+
+
+def test_started_games_add_no_picks_and_are_unavailable(repo_players):
+    _enable_all_markets(repo_players)
+    run_update(
+        repo_players, PROPS_DAY, offline=True, n_sims=50,
+        props_fetch=lambda d, c: _feed_for(repo_players, state="in"),
+    )  # fmt: skip
+    props = _props(repo_players)
+    assert props["available"] is False and props["picks"] == []  # lines only for a started game
+    assert props["lines_as_of"] is None and props["projections"]
+
+
+def test_props_only_needs_a_trained_team_model(repo_players):
+    with pytest.raises(DataValidationError, match="no trained team model"):
+        run_update(repo_players, PROPS_DAY, props_only=True, props_fetch=lambda d, c: None)
+    assert not (repo_players.site_data / "props.json").exists()
+
+
+def test_props_model_cache_and_retrain(repo_players, monkeypatch):
+    from celtics.data.cache import load_all, load_all_players
+    from celtics.features.props import prop_rows
+
+    games, players = load_all(repo_players.raw_dir), load_all_players(repo_players.raw_dir)
+    rows = prop_rows(games, players, pd.Series(dtype=float))
+    kinds = {s: "ridge" for s in BASE_STATS}
+    fits = []
+    real = pipeline_module.fit_prop_model
+    monkeypatch.setattr("celtics.pipeline.fit_prop_model", lambda *a, **k: fits.append(1) or real(*a, **k))
+    load = pipeline_module.load_or_train_props
+    built = []
+    lazy = lambda: built.append(1) or rows  # noqa: E731
+    first = load(lazy, repo_players, PROPS_DAY, kinds, 300.0)
+    assert fits == [1] and built == [1] and first.trained_on == PROPS_DAY.isoformat()
+    assert (repo_players.model_dir / "props.joblib").exists()
+    load(lazy, repo_players, PROPS_DAY + pd.Timedelta(days=6), kinds, 300.0)
+    assert fits == [1] and built == [1]  # fresh cache, same config: rows never built
+    assert load(lazy, repo_players, PROPS_DAY, kinds, 100.0).h2h_shrink == 100.0  # shrink changed
+    load(lazy, repo_players, PROPS_DAY, {**kinds, "pts": "gbm"}, 100.0)  # rate kinds changed
+    load(lazy, repo_players, PROPS_DAY + pd.Timedelta(days=7), {**kinds, "pts": "gbm"}, 100.0)  # stale
+    load(rows, repo_players, PROPS_DAY + pd.Timedelta(days=7), {**kinds, "pts": "gbm"}, 100.0, force=True)
+    assert len(fits) == 5
+    model = pipeline_module.load_prop_model(repo_players.model_dir / "props.joblib")
+    assert model.h2h_shrink == 100.0 and model.rate_kinds["pts"] == "gbm"
+
+
+def test_cli_update_props_only(repo_players, monkeypatch, capsys):
+    monkeypatch.setattr("celtics.cli.run_update", lambda *a, **k: {"picks": [{}, {}], "available": True})
+    monkeypatch.chdir(repo_players.root)
+    assert main(["update", "--props-only"]) == 0
+    assert capsys.readouterr().out.strip() == "props: 2 picks (available)"
+    monkeypatch.setattr("celtics.cli.run_update", lambda *a, **k: {"picks": [], "available": False})
+    assert main(["update", "--props-only"]) == 0
+    assert capsys.readouterr().out.strip() == "props: 0 picks (no lines)"
+
+
+def test_picks_ranked_by_edge_locked_first_in_log(repo_players):
+    _enable_all_markets(repo_players)
+    cur = pd.read_parquet(season_path(repo_players.raw_dir, 2024))
+    first = _first_unplayed(repo_players)
+    other = cur[(cur["date"] == pd.Timestamp(PROPS_DAY)) & (cur["game_id"] != first["game_id"])].iloc[0]
+    pid = TEAM_INDEX[other["home_team"]] * 100 + 3
+    locked = {
+        "key": f"2024-11-19:{other['game_id']}:{pid}:reb", "date": "2024-11-19", "game_id": other["game_id"],
+        "player_id": pid, "player_name": _pname(other["home_team"], 3), "team": other["home_team"],
+        "opp": other["away_team"], "home": True, "market": "reb", "side": "over", "line": 3.5, "odds": -110,
+        "p_model": 0.58, "p_implied": 0.52, "edge": 0.06, "ev": 0.1, "proj": 4.0, "why": [],
+        "shown_at": "2024-11-19T15:00:00+00:00", "result": None, "actual": None, "units": None,
+    }  # fmt: skip
+    (repo_players.site_data / "props_log.json").write_text(json.dumps([locked]))
+    run_update(repo_players, PROPS_DAY, props_only=False, offline=True, n_sims=50,
+               props_fetch=lambda d, c: _feed_for(repo_players))  # fmt: skip
+    picks = _props(repo_players)["picks"]
+    assert len(picks) >= 2 and picks[-1]["key"] == locked["key"]
+    assert picks[0]["edge"] >= 0.12
+    assert [p["edge"] for p in picks] == sorted((p["edge"] for p in picks), reverse=True)
+    assert _props_log(repo_players)[0]["key"] == locked["key"]  # the log keeps shown order
+
+
+def test_invalid_props_fallback_does_not_block_update(repo_players, monkeypatch):
+    monkeypatch.setattr("celtics.pipeline.props_file", lambda *a, **k: {"broken": True})
+    run_update(repo_players, PROPS_DAY, offline=True, n_sims=50, props_fetch=lambda d, c: _feed_for(repo_players))
+    assert (repo_players.site_data / "league.json").exists()
+    assert not (repo_players.site_data / "props.json").exists()
