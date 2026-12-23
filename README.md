@@ -2,7 +2,7 @@
 
 Daily-updated projections for all 30 NBA teams: win probability for every game on the day's slate, a league-wide standings and playoff outlook, and a page for each team with its remaining schedule, the distribution of final wins, seed probabilities, and playoff / play-in odds. Boston is the default team, and you can follow any others.
 
-**Live site:** https://locnhoang.github.io/BostonCelticsNBAPrediction/
+**Live site:** https://locnhoang.github.io/NBAPredictor/
 
 ## How it works
 
