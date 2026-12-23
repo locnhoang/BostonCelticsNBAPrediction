@@ -24,6 +24,9 @@ def _parser() -> argparse.ArgumentParser:
     update.add_argument("--offline", action="store_true", help="use cached data only")
     update.add_argument("--force-train", action="store_true")
     update.add_argument("--sims", type=int, default=N_SIMS)
+    update.add_argument(
+        "--props-only", action="store_true", help="only re-project and re-pick player props (cached history)"
+    )
     backtest = sub.add_parser(
         "backtest", help="walk-forward backtests -> site/data/backtest.json, props_backtest.json"
     )
@@ -44,6 +47,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.cmd == "train":
             run_train(paths, today)
             print("model trained")
+        elif args.cmd == "update" and args.props_only:
+            props = run_update(paths, today, offline=args.offline, props_only=True)
+            print(f"props: {len(props['picks'])} picks ({'available' if props['available'] else 'no lines'})")
         elif args.cmd == "update":
             pred = run_update(
                 paths, today, offline=args.offline, force_train=args.force_train, n_sims=args.sims
